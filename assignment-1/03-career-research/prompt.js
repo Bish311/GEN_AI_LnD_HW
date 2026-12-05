@@ -13,7 +13,7 @@ Answer in plain text with these numbered sections, in this order:
 3. Skill gaps and priorities: the missing skills, most important first.
 4. Learning roadmap: week by week, sized for the number of weeks given.
 5. Project recommendations: 2 or 3 projects that close the top gaps.
-6. Sources: the URLs actually retrieved, one per line.
+6. Sources: up to 8 of the most relevant URLs actually retrieved, one per line.
 Keep observed evidence (sections 1 and 6) clearly separate from your recommendations (sections 3 to 5).`;
 
 export function buildProfileMessage({ targetRole, currentSkills, experienceLevel, location, weeksAvailable }) {

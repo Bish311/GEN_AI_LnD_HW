@@ -6,7 +6,7 @@ export function createChatModel() {
     model: MODEL_NAME,
     apiKey: requireEnv("GEMINI_API_KEY"),
     temperature: 0.2,
-    maxOutputTokens: 2048,
+    maxOutputTokens: 8192,
     thinkingLevel: THINKING_LEVEL,
   });
 }
