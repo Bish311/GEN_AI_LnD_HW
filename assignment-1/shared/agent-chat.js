@@ -19,15 +19,19 @@ export function logAgentToolCalls(result) {
   }
 }
 
-export function createAgentChatApp({ path, agent, failureMessage }) {
+export function createAgentChatApp({ path, agent, failureMessage, selectAgent = () => ({ agent }) }) {
   const app = createJsonApp();
   app.post(path, async (req, res) => {
     const error = requireText(req.body, ["prompt"]);
     if (error) {
       return res.status(400).json({ error });
     }
+    const selection = selectAgent(req.body);
+    if (selection.error) {
+      return res.status(400).json({ error: selection.error });
+    }
     try {
-      const result = await agent.invoke({ messages: [{ role: "user", content: req.body.prompt }] });
+      const result = await selection.agent.invoke({ messages: [{ role: "user", content: req.body.prompt }] });
       logAgentToolCalls(result);
       return sendAnswer(res, finalAgentText(result), failureMessage);
     } catch (upstreamError) {

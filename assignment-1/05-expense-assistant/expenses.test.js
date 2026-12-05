@@ -71,3 +71,25 @@ test("budget tool computes from data and rejects negative amounts", async () => 
 test("system prompt forbids model arithmetic", () => {
   assert.match(EXPENSE_SYSTEM_PROMPT, /never (calculate|do arithmetic)/i);
 });
+
+test("addExpense appends with the next id and never touches the starter data", async () => {
+  const { addExpense } = await import("./expenses.js");
+  const store = { expenses: structuredClone(EXPENSES) };
+  assert.deepEqual(addExpense(store, { category: " Food ", amount: 300 }), { added: { id: 11, category: "food", amount: 300 } });
+  assert.equal(getTotalExpenses(store.expenses), 13800);
+  assert.deepEqual(EXPENSES, snapshot);
+});
+
+test("addExpense rejects zero, negative and infinite amounts", async () => {
+  const { addExpense } = await import("./expenses.js");
+  for (const amount of [0, -1, Infinity, Number.NaN]) {
+    assert.throws(() => addExpense({ expenses: [] }, { category: "food", amount }));
+  }
+});
+
+test("add_expense tool exists only in the write tool set", async () => {
+  const { createAddExpenseTool } = await import("./tools.js");
+  const names = createExpenseTools({ expenses: [] }).map((item) => item.name);
+  assert.equal(names.includes("add_expense"), false);
+  assert.equal(createAddExpenseTool({ expenses: [] }).name, "add_expense");
+});

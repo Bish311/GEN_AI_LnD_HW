@@ -1,7 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { MONTHLY_BUDGET } from "./expense-data.js";
-import { getBudgetStatus, getCategoryExpenses, getExpenseBreakdown, getTotalExpenses } from "./expenses.js";
+import { addExpense, getBudgetStatus, getCategoryExpenses, getExpenseBreakdown, getTotalExpenses } from "./expenses.js";
 
 const noArguments = z.object({});
 
@@ -33,4 +33,15 @@ export function createExpenseTools(store) {
       }),
     }),
   ];
+}
+
+export function createAddExpenseTool(store) {
+  return tool(({ category, amount }) => JSON.stringify(addExpense(store, { category, amount })), {
+    name: "add_expense",
+    description: "Record one new expense in INR for this month. Only available after the user confirmed the change in the app.",
+    schema: z.object({
+      category: z.string().min(1).describe("Spending category, for example food"),
+      amount: z.number().positive().finite().describe("Amount in INR"),
+    }),
+  });
 }

@@ -36,3 +36,16 @@ export function getBudgetStatus(expenses, budget, proposedAmount) {
   }
   return status;
 }
+
+export function addExpense(store, { category, amount }) {
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) {
+    throw new RangeError("amount must be a positive finite number");
+  }
+  let lastId = 0;
+  for (const expense of store.expenses) {
+    lastId = Math.max(lastId, expense.id);
+  }
+  const added = { id: lastId + 1, category: category.trim().toLowerCase(), amount };
+  store.expenses.push(added);
+  return { added };
+}

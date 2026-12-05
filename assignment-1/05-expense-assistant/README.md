@@ -53,3 +53,13 @@ The optional `proposedAmount` handles "Can I spend another INR 8,000?" without t
 ## Manual tests
 
 `requests.http` covers the seven acceptance prompts, the combined question and an empty prompt.
+
+## Bonus: `add_expense`
+
+| Tool | Input | Returns |
+| --- | --- | --- |
+| `add_expense` | `{ category, amount }` (positive, finite) | `{ added: { id, category, amount } }` |
+
+Permission is checked by the application, not by the model. The server builds two agents over the same in-memory store. Only the second one has `add_expense`, and only a request with `"confirmAddExpense": true` reaches it. Without that flag the model has no tool that can write, whatever the prompt says. A non-boolean flag returns `400`.
+
+Added expenses live in memory and **reset when the server restarts**. The starter array is never modified, because the store is a copy of it.

@@ -53,3 +53,21 @@ POST {{base}}/expenses/chat
 Content-Type: application/json
 
 {"prompt": ""}
+
+### Bonus: add without authorization; expect no change and a request to confirm
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "Add INR 300 for food."}
+
+### Bonus: authorized add; expect the food total to become INR 2,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "Add INR 300 for food, then tell me my food total.", "confirmAddExpense": true}
+
+### Bonus: non-boolean confirmation; expect 400
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "Add INR 300 for food.", "confirmAddExpense": "yes"}
