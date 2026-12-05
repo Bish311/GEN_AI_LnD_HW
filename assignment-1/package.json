@@ -1,0 +1,25 @@
+{
+  "name": "week-1-assignments",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "a1": "node --env-file-if-exists=.env 01-customer-support/server.js",
+    "a2": "node --env-file-if-exists=.env 02-interview-evaluator/server.js",
+    "a3": "node --env-file-if-exists=.env 03-career-research/server.js",
+    "a4": "node --env-file-if-exists=.env 04-university-helpdesk/server.js",
+    "a5": "node --env-file-if-exists=.env 05-expense-assistant/server.js",
+    "a6": "node --env-file-if-exists=.env 06-shopping-advisor/server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.6.0",
+    "@langchain/core": "^1.5.1",
+    "@langchain/google": "^0.2.17",
+    "@langchain/tavily": "^1.2.1",
+    "express": "^5.3.0",
+    "langchain": "^1.6.8",
+    "zod": "^4.6.7"
+  }
+}
