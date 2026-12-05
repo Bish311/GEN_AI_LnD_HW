@@ -1,0 +1,43 @@
+@base = http://localhost:3003
+
+### Backend role with Node.js skills: expect a backend roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole": "Backend Developer", "currentSkills": ["JavaScript", "Node.js", "Express", "MongoDB"], "experienceLevel": "Fresher", "location": "India"}
+
+### Frontend role with React skills: expect a frontend roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole": "Frontend Developer", "currentSkills": ["HTML", "CSS", "JavaScript", "React"], "experienceLevel": "Fresher", "location": "India"}
+
+### AI Engineer with no AI skills: expect a beginner-friendly plan
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole": "AI Engineer", "currentSkills": [], "experienceLevel": "Fresher", "location": "India"}
+
+### Different location: expect location-relevant research
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole": "Backend Developer", "currentSkills": ["JavaScript", "Node.js"], "experienceLevel": "Junior", "location": "Germany"}
+
+### Bonus: weeksAvailable adapts the roadmap
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole": "DevOps Engineer", "currentSkills": ["Linux", "Python"], "experienceLevel": "Fresher", "location": "Bengaluru, India", "weeksAvailable": 8}
+
+### Missing target role: expect 400
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"currentSkills": ["JavaScript"], "experienceLevel": "Fresher", "location": "India"}
+
+### currentSkills not an array: expect 400
+POST {{base}}/career/analyze
+Content-Type: application/json
+
+{"targetRole": "Backend Developer", "currentSkills": "Node.js", "experienceLevel": "Fresher", "location": "India"}
