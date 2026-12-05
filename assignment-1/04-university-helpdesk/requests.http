@@ -1,0 +1,49 @@
+@base = http://localhost:3004
+
+### Library hours: expect yes, within 8 AM to 10 PM
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "Can I enter the library at 9 PM?"}
+
+### Paraphrase: expect the library topic
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "When does the library close?"}
+
+### Fees: expect December 5
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "When must I pay fees?"}
+
+### Attendance: expect below the required 75%
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "Is 70% attendance enough?"}
+
+### Two topics: expect two tool calls (examination and fees)
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "When are exams and fees due?"}
+
+### Unknown topic: expect information unavailable
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "What is the hostel Wi-Fi password?"}
+
+### Scholarship: expect eligible to apply, not guaranteed
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": "Am I guaranteed a scholarship with 9.2 CGPA?"}
+
+### Empty prompt: expect 400
+POST {{base}}/helpdesk/chat
+Content-Type: application/json
+
+{"prompt": ""}
