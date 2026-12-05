@@ -5,6 +5,7 @@ import { SHOPPING_SYSTEM_PROMPT } from "./prompt.js";
 import { catalogueTools } from "./tools.js";
 import { createChatModel } from "../shared/chat-model.js";
 import { PORTS, requireEnv } from "../shared/config.js";
+import { logInfo } from "../shared/logger.js";
 
 const marketSearch = new TavilySearch({
   maxResults: 5,
@@ -20,5 +21,5 @@ const agent = createAgent({
 });
 
 createApp({ agent }).listen(PORTS.a6, () => {
-  console.log(`Shopping advisor API listening on http://localhost:${PORTS.a6}`);
+  logInfo(`Shopping advisor API listening on http://localhost:${PORTS.a6}`);
 });

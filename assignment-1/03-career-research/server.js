@@ -4,6 +4,7 @@ import { createApp } from "./app.js";
 import { CAREER_SYSTEM_PROMPT } from "./prompt.js";
 import { createChatModel } from "../shared/chat-model.js";
 import { PORTS, requireEnv } from "../shared/config.js";
+import { logInfo } from "../shared/logger.js";
 
 const search = new TavilySearch({
   maxResults: 5,
@@ -19,5 +20,5 @@ const agent = createAgent({
 });
 
 createApp({ agent }).listen(PORTS.a3, () => {
-  console.log(`Career research API listening on http://localhost:${PORTS.a3}`);
+  logInfo(`Career research API listening on http://localhost:${PORTS.a3}`);
 });

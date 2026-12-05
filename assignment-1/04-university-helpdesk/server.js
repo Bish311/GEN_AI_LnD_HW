@@ -4,6 +4,7 @@ import { HELPDESK_SYSTEM_PROMPT } from "./prompt.js";
 import { universityInfoTool } from "./tools.js";
 import { createChatModel } from "../shared/chat-model.js";
 import { PORTS } from "../shared/config.js";
+import { logInfo } from "../shared/logger.js";
 
 const agent = createAgent({
   model: createChatModel(),
@@ -12,5 +13,5 @@ const agent = createAgent({
 });
 
 createApp({ agent }).listen(PORTS.a4, () => {
-  console.log(`University helpdesk API listening on http://localhost:${PORTS.a4}`);
+  logInfo(`University helpdesk API listening on http://localhost:${PORTS.a4}`);
 });

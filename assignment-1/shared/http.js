@@ -1,4 +1,5 @@
 import express from "express";
+import { logError } from "./logger.js";
 
 export function createJsonApp() {
   const app = express();
@@ -11,7 +12,7 @@ export function finishJsonApp(app) {
     if (error.type === "entity.parse.failed") {
       return res.status(400).json({ error: "Request body must be valid JSON" });
     }
-    console.error(`[error] ${error.message}`);
+    logError("error", error.message);
     return res.status(500).json({ error: "Internal server error" });
   });
   return app;
@@ -26,6 +27,6 @@ export function sendAnswer(res, text, failureMessage) {
 }
 
 export function sendUpstreamFailure(res, error, failureMessage) {
-  console.error(`[upstream] ${error.message}`);
+  logError("upstream", error.message);
   return res.status(502).json({ error: failureMessage });
 }

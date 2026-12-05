@@ -1,6 +1,6 @@
 import { requireText } from "./validate.js";
 import { finalAgentText } from "./final-text.js";
-import { logToolCall } from "./tool-log.js";
+import { logToolCall } from "./logger.js";
 import { createJsonApp, finishJsonApp, sendAnswer, sendUpstreamFailure } from "./http.js";
 
 export function toolCallsIn(result) {
