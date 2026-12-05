@@ -4,7 +4,7 @@ Backend solutions for the AI Engineering course, one folder per week. Every proj
 
 | Week | Folder | Built | Status |
 | --- | --- | --- | --- |
-| 1 | [assignment-1](assignment-1/README.md) | 6 Express backends: Gemini SDK, LangChain, Tavily, custom tools, multi-tool agents | Done: 86 tests, 54 live screenshots |
+| 1 | [assignment-1](assignment-1/README.md) | 6 Express backends: Gemini SDK, LangChain, Tavily, custom tools, multi-tool agents | Done: 88 tests, 54 live screenshots |
 | 2 | `assignment-2` | — | Not started |
 | 3 | `assignment-3` | — | Not started |
 
