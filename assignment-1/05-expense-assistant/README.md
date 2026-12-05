@@ -1,0 +1,55 @@
+# 05 — AI Smart Expense Assistant
+
+A LangChain agent that answers spending questions with four custom tools. All the arithmetic is plain JavaScript. The model only chooses tools and phrases the answer.
+
+## Run
+
+```bash
+npm run a5   # from assignment-1/, listens on port 3005; needs GEMINI_API_KEY only
+```
+
+## Endpoint
+
+`POST /expenses/chat` with `{ "prompt": "Where am I spending the most money and how much budget is left?" }`
+
+| Status | Body |
+| --- | --- |
+| 200 | `{ "response": "<answer>" }` |
+| 400 | `prompt` missing or blank |
+| 502 | `{ "error": "The expense assistant is unavailable right now. Try again later." }` |
+
+## Tools
+
+| Tool | Input | Returns |
+| --- | --- | --- |
+| `get_total_expenses` | `{}` | `{ total, currency }` |
+| `get_category_expenses` | `{ category }` | `{ found: true, category, total }` or `{ found: false, message }` |
+| `get_expense_breakdown` | `{}` | `[{ category, total }]`, highest first |
+| `get_budget_status` | `{ proposedAmount? }` (positive number) | `{ budget, total, remaining, remainingAfterPurchase?, exceedsBy? }` |
+
+The optional `proposedAmount` handles "Can I spend another INR 8,000?" without the model doing any maths. The tool returns `exceedsBy: 1500`.
+
+`expenses.js` holds the pure functions and never mutates the starter data. `expenses.test.js` checks every reference value.
+
+## Reference values (INR)
+
+| Category | Amount |
+| --- | ---: |
+| Shopping | 5,500 |
+| Food | 2,200 |
+| Entertainment | 2,200 |
+| Travel | 1,800 |
+| Utilities | 1,800 |
+| **Total** | **13,500** |
+| **Remaining of 20,000** | **6,500** |
+
+## Tool log
+
+```
+[tool] get_expense_breakdown {}
+[tool] get_budget_status {}
+```
+
+## Manual tests
+
+`requests.http` covers the seven acceptance prompts, the combined question and an empty prompt.

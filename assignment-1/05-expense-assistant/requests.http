@@ -1,0 +1,55 @@
+@base = http://localhost:3005
+
+### Total: expect INR 13,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "How much have I spent?"}
+
+### Category: expect INR 2,200
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "How much did I spend on food?"}
+
+### Highest: expect shopping
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "Which category is highest?"}
+
+### Remaining: expect INR 6,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "How much budget remains?"}
+
+### Proposed purchase: expect over budget by INR 1,500
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "Can I spend another INR 8,000?"}
+
+### Suggestions: expect advice grounded in the breakdown
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "How can I reduce expenses?"}
+
+### Unknown category: expect no recorded category
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "How much did I spend on rent?"}
+
+### Combined: expect breakdown and budget tools
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": "Where am I spending the most money and how much budget is left?"}
+
+### Empty prompt: expect 400
+POST {{base}}/expenses/chat
+Content-Type: application/json
+
+{"prompt": ""}
