@@ -53,3 +53,19 @@ Set `TAVILY_API_KEY=invalid` in `.env`, restart, and send any valid request. Exp
 ## Manual tests
 
 `requests.http` covers backend, frontend, AI engineer with no skills, a different location, the `weeksAvailable` bonus, and two 400 cases. Open a sample of the returned URLs to check that they support the claims.
+
+## Screenshots
+
+Each screenshot shows the request, the HTTP status and timing, the answer, and the tool calls printed by the server. They were captured from live runs against Gemini and Tavily.
+
+| # | Scenario | Screenshot |
+| --- | --- | --- |
+| 1 | Backend role with Node.js skills: expect a backend roadmap | [view](screenshots/01-backend-role-with-node-js-skills.png) |
+| 2 | Frontend role with React skills: expect a frontend roadmap | [view](screenshots/02-frontend-role-with-react-skills.png) |
+| 3 | AI Engineer with no AI skills: expect a beginner-friendly plan | [view](screenshots/03-ai-engineer-with-no-ai-skills.png) |
+| 4 | Different location: expect location-relevant research | [view](screenshots/04-different-location.png) |
+| 5 | Bonus: weeksAvailable adapts the roadmap | [view](screenshots/05-bonus.png) |
+| 6 | Missing target role: expect 400 | [view](screenshots/06-missing-target-role.png) |
+| 7 | currentSkills not an array: expect 400 | [view](screenshots/07-currentskills-not-an-array.png) |
+
+![Backend role with Node.js skills](screenshots/01-backend-role-with-node-js-skills.png)

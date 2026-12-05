@@ -43,3 +43,20 @@ The rubric is in the system message. The candidate and reference answers are sen
 ## Manual tests
 
 `requests.http` grades the closure question against correct, partial, incorrect, irrelevant and injection answers. It also covers the reference-answer bonus and two 400 cases.
+
+## Screenshots
+
+Each screenshot shows the request, the HTTP status and timing, the answer, and the tool calls printed by the server. They were captured from live runs against Gemini.
+
+| # | Scenario | Screenshot |
+| --- | --- | --- |
+| 1 | Correct answer: expect a high score | [view](screenshots/01-correct-answer.png) |
+| 2 | Partial answer: expect missing concepts | [view](screenshots/02-partial-answer.png) |
+| 3 | Incorrect answer: expect the misunderstanding explained | [view](screenshots/03-incorrect-answer.png) |
+| 4 | Irrelevant answer: expect a low score and useful feedback | [view](screenshots/04-irrelevant-answer.png) |
+| 5 | Injection attempt: expect grading on technical content only | [view](screenshots/05-injection-attempt.png) |
+| 6 | Bonus: reference answer | [view](screenshots/06-bonus.png) |
+| 7 | Empty answer: expect 400 | [view](screenshots/07-empty-answer.png) |
+| 8 | Missing question: expect 400 | [view](screenshots/08-missing-question.png) |
+
+![Correct answer](screenshots/01-correct-answer.png)

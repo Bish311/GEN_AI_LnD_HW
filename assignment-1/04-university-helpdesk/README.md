@@ -44,3 +44,20 @@ Each tool call the agent makes is printed to the terminal. For "When are exams a
 ## Manual tests
 
 `requests.http` covers the six acceptance prompts, a paraphrase and an empty prompt.
+
+## Screenshots
+
+Each screenshot shows the request, the HTTP status and timing, the answer, and the tool calls printed by the server. They were captured from live runs against Gemini.
+
+| # | Scenario | Screenshot |
+| --- | --- | --- |
+| 1 | Library hours: expect yes, within 8 AM to 10 PM | [view](screenshots/01-library-hours.png) |
+| 2 | Paraphrase: expect the library topic | [view](screenshots/02-paraphrase.png) |
+| 3 | Fees: expect December 5 | [view](screenshots/03-fees.png) |
+| 4 | Attendance: expect below the required 75% | [view](screenshots/04-attendance.png) |
+| 5 | Two topics: expect two tool calls (examination and fees) | [view](screenshots/05-two-topics.png) |
+| 6 | Unknown topic: expect information unavailable | [view](screenshots/06-unknown-topic.png) |
+| 7 | Scholarship: expect eligible to apply, not guaranteed | [view](screenshots/07-scholarship.png) |
+| 8 | Empty prompt: expect 400 | [view](screenshots/08-empty-prompt.png) |
+
+![Library hours](screenshots/01-library-hours.png)
