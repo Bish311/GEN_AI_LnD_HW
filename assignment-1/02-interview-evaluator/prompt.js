@@ -1,4 +1,5 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { fenceData as tagged } from "../shared/fence.js";
 
 const EVALUATOR_INSTRUCTIONS = `You are a technical interviewer giving feedback to a student practising interviews.
 
@@ -19,9 +20,6 @@ Missing concepts: <gaps or misconceptions, or "None">
 Improved answer: <a concise model answer for this difficulty>
 Follow-up: <one follow-up interview question>`;
 
-function tagged(name, value) {
-  return `<${name}>\n${value}\n</${name}>`;
-}
 
 export function buildEvaluationMessages({ topic, difficulty, question, candidateAnswer, referenceAnswer }) {
   const sections = [

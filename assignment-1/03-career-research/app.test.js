@@ -96,3 +96,9 @@ test("answer without successful search evidence returns 502", async () => {
     assert.match(body.error, /search/i);
   }
 });
+
+test("a tool call that errored is not search evidence", () => {
+  const run = searchRun("Error: invalid arguments");
+  run.messages[2].status = "error";
+  assert.equal(countSuccessfulSearches(run), 0);
+});

@@ -26,7 +26,7 @@ function validate(body) {
 }
 
 function isSuccessfulSearch(message) {
-  if (message.type !== "tool" || message.name !== SEARCH_TOOL) {
+  if (message.type !== "tool" || message.name !== SEARCH_TOOL || message.status === "error") {
     return false;
   }
   try {

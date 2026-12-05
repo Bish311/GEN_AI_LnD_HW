@@ -93,3 +93,8 @@ test("add_expense tool exists only in the write tool set", async () => {
   assert.equal(names.includes("add_expense"), false);
   assert.equal(createAddExpenseTool({ expenses: [] }).name, "add_expense");
 });
+
+test("add_expense tool rejects a whitespace-only category", async () => {
+  const { createAddExpenseTool } = await import("./tools.js");
+  await assert.rejects(createAddExpenseTool({ expenses: [] }).invoke({ category: "  ", amount: 10 }));
+});

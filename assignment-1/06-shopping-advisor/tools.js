@@ -2,7 +2,7 @@ import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { calculateBundle, checkStock, filterProducts, searchProduct } from "./catalogue-queries.js";
 
-const productName = z.string().min(1).describe("Product name as the customer wrote it, for example MacBook Air");
+const productName = z.string().trim().min(1).describe("Product name as the customer wrote it, for example MacBook Air");
 const price = z.number().nonnegative().finite();
 
 export const catalogueTools = [
@@ -16,7 +16,7 @@ export const catalogueTools = [
     description:
       "List store products in a category (laptop or accessories) at or under a maximum price and with at least a minimum RAM. Includes stock for each product.",
     schema: z.object({
-      category: z.string().min(1).describe("laptop or accessories"),
+      category: z.string().trim().min(1).describe("laptop or accessories"),
       maxPrice: price.optional().describe("Maximum store price in INR, inclusive"),
       minRamGB: z.number().int().positive().optional().describe("Minimum RAM in GB, for example 16"),
     }),

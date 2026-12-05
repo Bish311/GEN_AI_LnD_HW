@@ -46,7 +46,7 @@ test("checkStock reports out-of-stock products", () => {
   assert.equal(checkStock("Pixel").found, false);
 });
 
-test("calculateBundle totals quantities and checks the budget", () => {
+test("calculateBundle totals quantities", () => {
   const bundle = calculateBundle(
     [
       { productName: "ASUS Vivobook", quantity: 1 },
@@ -56,9 +56,14 @@ test("calculateBundle totals quantities and checks the budget", () => {
     60000,
   );
   assert.equal(bundle.total, 58000);
-  assert.equal(bundle.withinBudget, true);
   assert.deepEqual(bundle.unknown, ["Pixel"]);
   assert.equal(bundle.items[1].lineTotal, 3000);
+});
+
+test("calculateBundle checks a complete bundle against the budget", () => {
+  const bundle = calculateBundle([{ productName: "ASUS Vivobook", quantity: 1 }, { productName: "Logitech Mouse", quantity: 2 }], 60000);
+  assert.equal(bundle.complete, true);
+  assert.equal(bundle.withinBudget, true);
 });
 
 test("calculateBundle reports how far a bundle exceeds the budget", () => {
@@ -79,4 +84,20 @@ test("bundle tool rejects zero quantity", async () => {
 
 test("custom tools use the contract names", () => {
   assert.deepEqual(names(catalogueTools), ["search_product", "filter_products", "check_stock", "calculate_bundle"]);
+});
+
+test("filter reports an unknown category instead of an empty list", () => {
+  const result = filterProducts({ category: "phones" });
+  assert.equal(result.found, false);
+  assert.deepEqual(result.categories, ["laptop", "accessories"]);
+});
+
+test("bundle with unknown items is marked incomplete and gives no budget verdict", () => {
+  const bundle = calculateBundle([{ productName: "MacBook Air", quantity: 1 }, { productName: "Pixel", quantity: 1 }], 95000);
+  assert.equal(bundle.complete, false);
+  assert.equal("withinBudget" in bundle, false);
+});
+
+test("product tools reject whitespace-only names", async () => {
+  await assert.rejects(toolNamed("search_product").invoke({ productName: "   " }));
 });

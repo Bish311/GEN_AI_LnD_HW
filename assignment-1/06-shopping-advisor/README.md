@@ -23,9 +23,9 @@ npm run a6   # from assignment-1/, listens on port 3006; needs GEMINI_API_KEY an
 | Tool | Type | Input | Behaviour |
 | --- | --- | --- | --- |
 | `search_product` | Custom | `productName` | Exact name match first, then a unique partial match. Several matches return `candidates` |
-| `filter_products` | Custom | `category`, `maxPrice?`, `minRamGB?` | `maxPrice` is inclusive. Products without RAM are excluded when `minRamGB` is set. Every result carries `inStock` |
+| `filter_products` | Custom | `category`, `maxPrice?`, `minRamGB?` | Unknown category returns `{ found: false, categories }`. `maxPrice` is inclusive. Products without RAM are excluded when `minRamGB` is set. Every result carries `inStock` |
 | `check_stock` | Custom | `productName` | `{ stock, inStock }` |
-| `calculate_bundle` | Custom (bonus) | `items[{ productName, quantity }]`, `budget?` | Total, `withinBudget`, `exceedsBy`, and any unknown names |
+| `calculate_bundle` | Custom (bonus) | `items[{ productName, quantity }]`, `budget?` | Total, `complete`, unknown names; `withinBudget` and `exceedsBy` only when every item was found |
 | `tavily_search` | External | query | Online prices and specs, only when the customer asks |
 
 RAM is stored as text (`"16GB"`). `parseRamGb` turns it into a number before comparing. Zod rejects string prices, negative prices and quantities of zero.

@@ -35,6 +35,10 @@ export function searchProduct(productName) {
 
 export function filterProducts({ category, maxPrice, minRamGB }) {
   const wanted = normalise(category);
+  const categories = [...new Set(PRODUCTS.map((product) => product.category))];
+  if (!categories.includes(wanted)) {
+    return { found: false, message: `The store has no "${category}" category.`, categories };
+  }
   return PRODUCTS.filter((product) => {
     if (product.category !== wanted) return false;
     if (maxPrice !== undefined && product.price > maxPrice) return false;
@@ -66,8 +70,11 @@ export function calculateBundle(items, budget) {
     bundle.items.push({ name, unitPrice: price, quantity, lineTotal, inStock });
     bundle.total += lineTotal;
   }
+  bundle.complete = bundle.unknown.length === 0;
   if (budget !== undefined) {
     bundle.budget = budget;
+  }
+  if (budget !== undefined && bundle.complete) {
     bundle.withinBudget = bundle.total <= budget;
     if (!bundle.withinBudget) {
       bundle.exceedsBy = bundle.total - budget;

@@ -40,7 +40,7 @@ export function createAddExpenseTool(store) {
     name: "add_expense",
     description: "Record one new expense in INR for this month. Only available after the user confirmed the change in the app.",
     schema: z.object({
-      category: z.string().min(1).describe("Spending category, for example food"),
+      category: z.string().trim().min(1).describe("Spending category, for example food"),
       amount: z.number().positive().finite().describe("Amount in INR"),
     }),
   });
