@@ -3,6 +3,8 @@ import { UpstreamError } from "./errors";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
+const partialFinishReasons = ["length", "content_filter", "error"];
+
 function requireSetting(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -26,15 +28,17 @@ async function callModel(messages: ChatMessage[]) {
   try {
     return await model.invoke(messages, { signal: AbortSignal.timeout(90_000) });
   } catch (error) {
-    const reason = error instanceof Error ? error.message : "unknown reason";
+    // The provider appends metadata that can quote the prompt.
+    const reason = error instanceof Error ? error.message.split(" | metadata: ")[0] : "unknown reason";
     throw new UpstreamError(`Model call failed: ${reason}`);
   }
 }
 
 export async function generateText(messages: ChatMessage[]): Promise<string> {
   const reply = await callModel(messages);
-  if (reply.response_metadata.finish_reason === "length") {
-    throw new UpstreamError("Model reply was cut off at the output limit");
+  const finishReason = String(reply.response_metadata.finish_reason);
+  if (partialFinishReasons.includes(finishReason)) {
+    throw new UpstreamError(`Model reply is incomplete (finish reason: ${finishReason})`);
   }
   const text = reply.text.trim();
   if (!text) throw new UpstreamError("Model returned no text");

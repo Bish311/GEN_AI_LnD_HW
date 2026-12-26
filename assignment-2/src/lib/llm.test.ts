@@ -60,9 +60,21 @@ describe("generateText", () => {
     await expect(generateText(messages)).rejects.toThrow(UpstreamError);
   });
 
-  it("rejects a reply cut off at the output limit", async () => {
-    fake.invoke.mockResolvedValue(reply("half an ans", "length"));
-    await expect(generateText(messages)).rejects.toThrow(UpstreamError);
+  it.each(["length", "content_filter", "error"])(
+    "rejects a partial reply with finish reason %s",
+    async (reason) => {
+      fake.invoke.mockResolvedValue(reply("half an ans", reason));
+      const result = generateText(messages);
+      await expect(result).rejects.toThrow(UpstreamError);
+      await expect(result).rejects.toThrow(reason);
+    },
+  );
+
+  it("limits a call to 90 seconds", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    await generateText(messages);
+    expect(timeout).toHaveBeenCalledWith(90_000);
+    expect(fake.invoke.mock.calls[0][1].signal).toBe(timeout.mock.results[0].value);
   });
 
   it("turns a provider failure into UpstreamError", async () => {
@@ -70,6 +82,12 @@ describe("generateText", () => {
     const result = generateText(messages);
     await expect(result).rejects.toThrow(UpstreamError);
     await expect(result).rejects.toThrow("rate limited");
+  });
+
+  it("drops provider metadata, which can quote the prompt", async () => {
+    fake.invoke.mockRejectedValue(new Error('Flagged | metadata: {"input":"user-marker-text"}'));
+    const error = await generateText(messages).catch((caught: unknown) => caught);
+    expect(error).toMatchObject({ message: "Model call failed: Flagged" });
   });
 
   it.each(["OPENROUTER_API_KEY", "OPENROUTER_MODEL"])(

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpError, UpstreamError } from "./errors";
 import { handleRoute, readJson } from "./http";
@@ -59,6 +60,17 @@ describe("handleRoute", () => {
     error.name = "MongooseServerSelectionError";
     await failWith(error);
     expect(logged).toEqual(["[server] MongooseServerSelectionError"]);
+  });
+
+  it("keeps rejected values from a Mongoose error out of the log", async () => {
+    const Probe = mongoose.model("Probe", new mongoose.Schema({ level: { type: String, enum: ["a"] } }));
+    const probe = new Probe({ level: "user-marker-text" });
+    const error = await probe.validate().catch((caught: unknown) => caught);
+    expect(error).toHaveProperty("message", expect.stringContaining("user-marker-text"));
+
+    await failWith(error as Error);
+
+    expect(logged).toEqual(["[server] ValidationError"]);
   });
 });
 

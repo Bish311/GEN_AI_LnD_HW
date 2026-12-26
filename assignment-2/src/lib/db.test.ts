@@ -9,11 +9,12 @@ const Note = mongoose.model("Note", new mongoose.Schema({ text: String }));
 
 describe("connectDb", () => {
   // Runs first: nothing has cached a connection yet.
-  it("connects on the call after a failed attempt", async () => {
+  it("retries after a failed attempt, then reuses the connection", async () => {
     await mongoose.disconnect();
     const connect = vi.spyOn(mongoose, "connect").mockRejectedValueOnce(new Error("refused"));
 
     await expect(connectDb()).rejects.toThrow("refused");
+    await connectDb();
     await connectDb();
 
     expect(connect).toHaveBeenCalledTimes(2);

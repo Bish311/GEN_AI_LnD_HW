@@ -11,7 +11,7 @@ export function requireObjectId(value: unknown, field: string): string {
   if (typeof value !== "string" || !/^[a-f\d]{24}$/i.test(value)) {
     throw new HttpError(400, `${field} must be a valid ID`);
   }
-  return value;
+  return value.toLowerCase();
 }
 
 export function requireTextList(

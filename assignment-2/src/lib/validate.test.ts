@@ -20,6 +20,10 @@ describe("requireObjectId", () => {
     expect(requireObjectId("507f1f77bcf86cd799439011", "goalId")).toBe("507f1f77bcf86cd799439011");
   });
 
+  it("returns the ID in lowercase", () => {
+    expect(requireObjectId("507F1F77BCF86CD799439011", "goalId")).toBe("507f1f77bcf86cd799439011");
+  });
+
   it.each(["abc", "aaaaaaaaaaaa", 12, undefined])("rejects %j", (value) => {
     expect(() => requireObjectId(value, "goalId")).toThrow("goalId");
   });

@@ -1,10 +1,11 @@
+import mongoose from "mongoose";
 import { HttpError, UpstreamError } from "./errors";
 import { logError } from "./logger";
 
 function describeForLog(error: unknown): string {
   if (!(error instanceof Error)) return "a non-error value was thrown";
-  // Database driver messages can carry hosts and credentials.
-  if (error.name.startsWith("Mongo")) return error.name;
+  // Database messages can carry hosts, credentials or the rejected input.
+  if (error instanceof mongoose.Error || error.name.startsWith("Mongo")) return error.name;
   return error.message.replace(/mongodb(\+srv)?:\/\/\S+/g, "[connection string]");
 }
 
