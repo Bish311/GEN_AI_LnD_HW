@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { HttpError } from "@/lib/errors";
 import { planWindow } from "./plan-window";
 
 const now = new Date("2026-12-27T18:45:00Z");
@@ -16,6 +17,17 @@ describe("planWindow", () => {
 
   it("rejects a passed deadline", () => {
     expect(() => planWindow(new Date("2026-12-26"), 1, now)).toThrow("passed");
+  });
+
+  it("counts the deadline by its UTC day", () => {
+    expect(planWindow(new Date("2026-12-31T23:30:00-05:00"), 1, now).days).toBe(6);
+  });
+
+  it.each(["2026-12-26", "2027-01-26"])("rejects %s with a 400 HttpError", (deadline) => {
+    const plan = () => planWindow(new Date(deadline), 1, now);
+
+    expect(plan).toThrow(HttpError);
+    expect(plan).toThrow(expect.objectContaining({ status: 400 }));
   });
 
   it("keeps floating-point noise out of the hours", () => {

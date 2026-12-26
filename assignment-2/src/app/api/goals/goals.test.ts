@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useTestDatabase } from "../../../../test/mongo";
 import { PATCH } from "./[id]/route";
 import { GET, POST } from "./route";
 
 useTestDatabase();
+afterEach(() => vi.useRealTimers());
 
 const validGoal = {
   subject: "React",
@@ -96,7 +97,6 @@ describe("PATCH /api/goals/[id]", () => {
       status: "completed",
       createdAt: "2000-01-01",
     });
-    vi.useRealTimers();
 
     expect(status).toBe(200);
     expect(body).toMatchObject({
@@ -106,6 +106,31 @@ describe("PATCH /api/goals/[id]", () => {
       createdAt: "2026-12-27T10:00:00.000Z",
       updatedAt: "2026-12-27T11:00:00.000Z",
     });
+  });
+
+  it("gives each edit within one millisecond a later updatedAt", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-27T10:00:00Z") });
+    const { body: goal } = await createGoal();
+
+    const { body: first } = await patchGoal(goal._id, { hoursPerDay: 2 });
+    const { body: second } = await patchGoal(goal._id, { hoursPerDay: 3 });
+
+    expect([goal.updatedAt, first.updatedAt, second.updatedAt]).toEqual([
+      "2026-12-27T10:00:00.000Z",
+      "2026-12-27T10:00:00.001Z",
+      "2026-12-27T10:00:00.002Z",
+    ]);
+    expect(await listGoals()).toEqual([second]);
+  });
+
+  it("moves updatedAt when the sent value is unchanged", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-27T10:00:00Z") });
+    const { body: goal } = await createGoal();
+
+    const { body } = await patchGoal(goal._id, { hoursPerDay: goal.hoursPerDay });
+
+    expect(Date.parse(body.updatedAt)).toBeGreaterThan(Date.parse(goal.updatedAt));
+    expect(await listGoals()).toEqual([body]);
   });
 
   it.each([{}, { owner: "Bish1" }, { hoursPerDay: 0 }, { subject: null }, { status: "paused" }])(
