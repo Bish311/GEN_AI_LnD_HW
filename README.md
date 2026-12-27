@@ -5,8 +5,8 @@ Solutions for the AI Engineering course, one folder per week. Every project foll
 | Week | Folder | Built | Status |
 | --- | --- | --- | --- |
 | 1 | [assignment-1](assignment-1/README.md) | 6 Express backends: Gemini SDK, LangChain, Tavily, custom tools, multi-tool agents | Done: 88 tests, 54 live screenshots |
-| 2 | [assignment-2](assignment-2/README.md) | Next.js study workspace: study plans, interview practice and project reviews, saved in MongoDB | Done: 240 tests, 12 live requests, 17 screenshots |
-| 3 | [assignment-3](assignment-3/README.md) | Next.js coding tutor: no memory, memory in RAM, then memory in MongoDB | Done: 151 tests, 20 live requests, 11 screenshots |
+| 2 | [assignment-2](assignment-2/README.md) | Next.js study workspace: study plans, interview practice and project reviews, saved in MongoDB | Done: 240 tests, 12 live requests, 18 screenshots |
+| 3 | [assignment-3](assignment-3/README.md) | Next.js coding tutor: no memory, memory in RAM, then memory in MongoDB | Done: 151 tests, 20 live requests, 18 screenshots |
 
 ![University helpdesk answering a question that needs two topics, with two tool calls](assignment-1/04-university-helpdesk/screenshots/05-two-topics.png)
 

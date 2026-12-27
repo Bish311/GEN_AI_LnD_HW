@@ -33,18 +33,18 @@ From `assignment-3/`, follow the setup in the [memory tutor README](../01-memory
 
 ## Live results
 
-Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`. Four of the week's 20 live requests were sent from this page, and the quotes are copied from their responses. Screenshots 1 to 6 and 8 are from that live run. Screenshot 7 is not: its responses were replayed and faked in the browser.
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`. Four of the week's 20 live requests were sent from this page by a test script, and the quotes are copied from their responses. All screenshots are from that run. Only the failure in screenshot 7 was faked in the browser. The window was made as tall as each conversation, so no text is hidden.
 
 | Scenario | Prompt | What the reply showed | Result |
 | --- | --- | --- | --- |
-| New chat A | "I am preparing for a JavaScript interview. Explain event delegation with one short example." | "Event delegation is a pattern where you attach **one** event listener to a parent element instead of attaching listeners to each child." The list showed "Waiting for reply" until it arrived (1, 2) | Pass |
-| Switch while chat A waits | "Give me one practice question on this topic, without the answer." | "You have an HTML table with 100 rows, and each row contains a “Delete” button." A new chat was opened before this arrived. It started blank with a new ID, and the reply landed in A (3, 5) | Pass |
-| Ask in B about A | "Which topic did I ask about in my other chat?" | "I don't have access to your other chats or any conversation history outside of this current session." (4) | Pass |
-| Back to chat A | "Now give me a two-sentence answer to that practice question." | "Attach one click listener to the `<table>` or `<tbody>`", answering A's table question. The transcript was intact (5, 6) | Pass |
+| New chat A | "I am preparing for a JavaScript interview. Explain event delegation with one short example." | "Event delegation means attaching **one** event listener to a parent element instead of adding listeners to every child element." The list showed "Waiting for reply" until it arrived (1, 2) | Pass |
+| Switch while chat A waits | "Give me one practice question on this topic, without the answer." | "You want to log the text content of whichever `<li>` is clicked, using only a single event listener attached to the `<ul>`." A new chat was opened before this arrived. It started blank with a new ID, and the reply landed in A (3, 5) | Pass |
+| Ask in B about A | "Which topic did I ask about in my other chat?" | "I don't have access to your previous chats or any conversation history outside of this current session." (4) | Pass |
+| Back to chat A | "Now give me a two-sentence answer to that practice question." | "Attach a single click listener to `#menu`", answering A's question about the `menu` list. The transcript was intact (5, 6) | Pass |
 | Backend returns 502 | Faked | The error showed, no reply was added and the prompt returned to the message box (7) | Pass |
 | Refresh the page | None | The chat list was empty (8) | Pass |
 
-The page's own `POST` requests were recorded during the live run. All three from chat A carried `conversationId` `aaa9ebfe-f72a-4f7e-a173-a30fdb0bc1a1`. Chat B's carried a different one, `2f8f3f0d-ba82-4089-ae92-48198f28a7e8`.
+The page's own `POST` requests were recorded during the live run. All three from chat A carried `conversationId` `d8ba1670-1803-456f-9f2f-b290c0c66bbb`. Chat B's carried a different one, `b2deb635-a5b1-4de4-9dd9-e6a9bc15348e`.
 
 **1. Chat A waits for its first reply.**
 
@@ -52,27 +52,27 @@ The page's own `POST` requests were recorded during the live run. All three from
 
 **2. Chat A's first reply.**
 
-![Chat A, ID aaa9ebfe, with an explanation of event delegation and the start of an HTML example](screenshots/02-chat-a-first-reply.png)
+![Chat A, ID d8ba1670, with an explanation of event delegation and an HTML example](screenshots/02-chat-a-first-reply.png)
 
 **3. A new chat while chat A still waits.**
 
-![Empty chat B, ID 2f8f3f0d, while chat A in the list reads "Waiting for reply"](screenshots/03-new-chat-while-a-waits.png)
+![Empty chat B, ID b2deb635, while chat A in the list reads "Waiting for reply"](screenshots/03-new-chat-while-a-waits.png)
 
 **4. Chat B gets none of chat A.**
 
-![Chat B asks which topic was discussed in the other chat, and the reply says it has no access to other chats](screenshots/04-chat-b-cannot-see-chat-a.png)
+![Chat B asks which topic was discussed in the other chat, and the reply says it has no access to previous chats](screenshots/04-chat-b-cannot-see-chat-a.png)
 
 **5. Back in chat A.** The reply to the second prompt arrived while chat B was open.
 
-![Chat A again, ID aaa9ebfe, showing the practice question about a table with 100 delete buttons](screenshots/05-back-to-chat-a.png)
+![Chat A again, ID d8ba1670, showing the practice question about a list with the ID menu](screenshots/05-back-to-chat-a.png)
 
 **6. Chat A's follow-up uses its own history.**
 
-![Chat A answers its practice question in two sentences about one click listener on the table](screenshots/06-chat-a-follow-up.png)
+![Chat A answers its practice question in two sentences about one click listener on the list](screenshots/06-chat-a-follow-up.png)
 
-**7. A failed request.** Replayed and faked: the two replies are saved ones from the live run over HTTP, and the browser answered the third request with the route's own 502 body. No model was called.
+**7. A failed request.** Faked: the browser answered this request with the route's own 502 body, so it never reached the server or a model. The conversation above it is real.
 
-![A chat marked "Failed", with the error "The model service did not return a usable reply. Try again." and the unsent prompt back in the message box](screenshots/07-failed-request.png)
+![Chat A marked "Failed", with the error "The model service did not return a usable reply. Try again." and the unsent prompt back in the message box](screenshots/07-failed-request.png)
 
 **8. After a refresh.**
 

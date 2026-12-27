@@ -70,24 +70,52 @@ Automated tests cover these code results, except the restart, which follows from
 
 ## Live results
 
-Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP (this task has no page): 12 of the week's 20 live requests. The quotes are copied from the responses. Pass or fail is judged against the brief's acceptance tests.
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP (this task has no page): 12 of the week's 20 live requests. The quotes are copied from the responses. Pass or fail is judged against the brief's acceptance tests. Numbers in brackets point to the pictures below.
 
 | Scenario | Prompt | What the reply showed | Result |
 | --- | --- | --- | --- |
-| Stateless: state a language | "My preferred language is JavaScript." | "Got it—I'll use JavaScript for any examples and explanations." | Pass |
-| Stateless: follow-up | "Which language do I prefer?" | "I don't have any conversation history available to me, so I don't know which language you prefer." | Pass: no memory |
-| Shared array: chat A states | "My preferred language is JavaScript." | "Got it—I'll keep JavaScript in mind as we work together." | Pass |
-| Shared array: chat B asks | "Which language do I prefer?" | "You prefer JavaScript. You mentioned that in your previous message." | Pass: shows the leak between chats |
-| Map: chat A states, asks for an example | "My preferred language is JavaScript. I am a beginner. Explain closures with one small example." | "A **closure** is when a function remembers variables from the place where it was created" | Pass |
-| Map: chat B states | "My preferred language is Python." | "Got it—I'll use Python for any examples or explanations going forward." | Pass |
-| Map: chat A recalls | "Which language do I prefer?" | "You prefer **JavaScript**. You mentioned that in your first message." | Pass |
-| Map: chat B recalls | "Which language do I prefer?" | "You prefer Python. You mentioned that in your previous message." | Pass: nothing from chat A |
-| Map: chat A follow-up | "Simplify the previous example." | "Here is a simpler version:", then a shorter `makeCounter` | Pass: uses the earlier reply |
-| Chat A after `DELETE` (204) | "Which language do I prefer?" | "I don't have any previous conversation history available, so I don't know which language you prefer." | Pass |
-| Chat B after clearing chat A | "Which language do I prefer?" | "You prefer Python. You told me that in your first message." | Pass |
-| Chat B after a server restart | "Which language do I prefer?" | "I don't have any previous conversation history available to me, so I don't know which language you prefer." | Pass |
+| Stateless: state a language | "My preferred language is JavaScript." | "Got it—I'll use JavaScript for examples, explanations, and any code we work through together." (1) | Pass |
+| Stateless: follow-up | "Which language do I prefer?" | "I don't have any previous conversation history to reference, so I don't know which language you prefer." (1) | Pass: no memory |
+| Shared array: chat A states | "My preferred language is JavaScript." | "Got it—JavaScript it is!" (2) | Pass |
+| Shared array: chat B asks | "Which language do I prefer?" | "You prefer JavaScript. You mentioned that in your previous message." (2) | Pass: shows the leak between chats |
+| Map: chat A states, asks for an example | "My preferred language is JavaScript. I am a beginner. Explain closures with one small example." | "A **closure** is when a function remembers the variables from where it was created" (3) | Pass |
+| Map: chat B states | "My preferred language is Python." | "Got it—Python it is!" (3) | Pass |
+| Map: chat A recalls | "Which language do I prefer?" | "You prefer **JavaScript**. You mentioned that in your first message." (3) | Pass |
+| Map: chat B recalls | "Which language do I prefer?" | "you said your preferred language is **Python**." (3) | Pass: nothing from chat A |
+| Map: chat A follow-up | "Simplify the previous example." | "Here is an even smaller example:", then a shorter closure (4) | Pass: uses the earlier reply |
+| Chat A after `DELETE` (204) | "Which language do I prefer?" | "I don’t have any previous conversation history to reference, so I can’t tell which language you prefer." (5) | Pass |
+| Chat B after clearing chat A | "Which language do I prefer?" | "your preferred language is **Python**." (5) | Pass |
+| Chat B after a server restart | "Which language do I prefer?" | "You haven't mentioned a preferred language yet, so I can't say which one you prefer." (6) | Pass |
 
 The other two acceptance tests, invalid input (400) and model failure (502, history unchanged), were not part of the live run. The automated tests and the server check below cover them.
+
+### Pictures of the requests
+
+Drawn from the log of the live run: each card holds one logged request, its status, its time and the full reply. They are not captures of an app page. The addresses show the app's normal port, 3020; the test script ran it on another one.
+
+**1. Stateless.**
+
+![Two requests to the stateless route; the second reply does not know the language](screenshots/01-stateless.png)
+
+**2. Shared array.**
+
+![Two requests with different IDs to the shared array route; the second chat is told the first chat's language](screenshots/02-shared-array.png)
+
+**3. Two chats in the Map.**
+
+![Chat A and chat B state different languages, and each gets its own one back](screenshots/03-two-chats.png)
+
+**4. A follow-up in chat A.**
+
+![Chat A asks to simplify the previous example and gets a shorter closure](screenshots/04-follow-up.png)
+
+**5. Chat A cleared, chat B kept.**
+
+![A DELETE for chat A answered with 204, then chat A has no history and chat B still knows Python](screenshots/05-clear-one-chat.png)
+
+**6. After a server restart.**
+
+![Chat B asks for its language after a restart and has no history](screenshots/06-after-restart.png)
 
 ## Trace
 

@@ -123,55 +123,61 @@ Automated tests cover these in `src/app/api/ai/chat/persistent-chat.test.ts` and
 
 ## Live results
 
-Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP, with the Docker database: 4 of the week's 20 live requests. The quotes are copied from the responses. The screenshots show the records from that run, read back from the database by `/history` with no model call.
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, with the Docker database: 4 of the week's 20 live requests. A test script sent the four prompts from the `/history` page and the three `GET` requests over HTTP. The quotes are copied from the responses. The page gives each chat a UUID. Below, chat A is `3efea6be-7a1f-4092-9b00-16ab640990e3` and chat B is `cf136b0c-929b-4204-9bb8-37f5d8cc0139`. Numbers in brackets point to the screenshots.
 
 | Scenario | Prompt or request | What the response showed | Result |
 | --- | --- | --- | --- |
-| First turn, `saved-a` | "My preferred language is JavaScript." | "Got it—I'll use JavaScript for examples and explanations going forward." | Pass |
-| Second turn, same ID | "Which language do I prefer?" | "your preferred language is **JavaScript**. You mentioned that in your first message." | Pass |
-| Same ID after a server restart | "Show a small closure example in that language." | "Here's a small closure example in JavaScript:" | Pass: stored history was used |
-| First turn, another ID, `saved-b` | "Which language do I prefer?" | "I don’t have access to any previous conversation history, so I can’t tell which language you prefer." | Pass: one conversation, two messages, nothing from `saved-a` |
-| List conversations | `GET /api/conversations` | `saved-b` before `saved-a`, each titled with its first prompt | Pass |
-| Read a conversation | `GET /api/conversations/saved-a/messages` | Six messages in the order written | Pass |
+| First turn, chat A | "My preferred language is JavaScript." | "Got it—I'll use JavaScript for examples and explanations going forward." (1) | Pass |
+| Second turn, same ID | "Which language do I prefer?" | "You prefer JavaScript. You mentioned that in your previous message." (1) | Pass |
+| Same ID after a server restart | "Show a small closure example in that language." | "Here's a small closure example in JavaScript:" (2) | Pass: stored history was used |
+| First turn, chat B | "Which language do I prefer?" | "I don't have any conversation history showing which language you prefer, so I can't say for sure." (4) | Pass: one conversation, two messages, nothing from chat A |
+| List conversations | `GET /api/conversations` | Chat B before chat A, each titled with its first prompt | Pass |
+| Read a conversation | `GET /api/conversations/3efea6be-7a1f-4092-9b00-16ab640990e3/messages` | Six messages in the order written | Pass |
 | Read an unknown ID | `GET /api/conversations/never-used/messages` | 404, `{"error":"Conversation not found"}` | Pass |
 
 Provider failure (502) and an unavailable database (500) were not part of the live run. The automated tests and the server check below cover them.
 
 ### Records
 
-The database held 2 conversation documents and 8 message documents: 6 for `saved-a` and 2 for `saved-b`. After three turns, `saved-a` kept its first title and `createdAt`, and `updatedAt` had moved.
+The database held 2 conversation documents and 8 message documents: 6 for chat A and 2 for chat B. After three turns, chat A kept its first title and `createdAt`, and `updatedAt` had moved.
 
-Both conversations, and the first two messages of `saved-a`. `[…]` marks text cut here; `__v` is left out.
+Both conversations, and the first two messages of chat A. `[…]` marks text cut here; `__v` is left out.
 
 ```
 conversations
-{ _id: "saved-a", title: "My preferred language is JavaScript.",
-  createdAt: "2026-12-27T03:46:45.692Z", updatedAt: "2026-12-27T03:47:02.769Z" }
-{ _id: "saved-b", title: "Which language do I prefer?",
-  createdAt: "2026-12-27T03:47:11.887Z", updatedAt: "2026-12-27T03:47:11.887Z" }
+{ _id: "3efea6be-7a1f-4092-9b00-16ab640990e3", title: "My preferred language is JavaScript.",
+  createdAt: "2026-12-27T05:54:46.428Z", updatedAt: "2026-12-27T05:55:02.327Z" }
+{ _id: "cf136b0c-929b-4204-9bb8-37f5d8cc0139", title: "Which language do I prefer?",
+  createdAt: "2026-12-27T05:55:10.472Z", updatedAt: "2026-12-27T05:55:10.472Z" }
 
 messages
-{ _id: "6b308a253d7be2ec880313c8", conversationId: "saved-a", role: "user",
+{ _id: "6b30a826acf8b2cdef522b6e", conversationId: "3efea6be-7a1f-4092-9b00-16ab640990e3", role: "user",
   content: "My preferred language is JavaScript.",
-  createdAt: "2026-12-27T03:46:45.704Z", updatedAt: "2026-12-27T03:46:45.704Z" }
-{ _id: "6b308a253d7be2ec880313c9", conversationId: "saved-a", role: "assistant",
+  createdAt: "2026-12-27T05:54:46.438Z", updatedAt: "2026-12-27T05:54:46.438Z" }
+{ _id: "6b30a826acf8b2cdef522b6f", conversationId: "3efea6be-7a1f-4092-9b00-16ab640990e3", role: "assistant",
   content: "Got it—I'll use JavaScript for examples and explanations going forward. […]",
-  createdAt: "2026-12-27T03:46:45.705Z", updatedAt: "2026-12-27T03:46:45.705Z" }
+  createdAt: "2026-12-27T05:54:46.438Z", updatedAt: "2026-12-27T05:54:46.438Z" }
 ```
 
 ### Screenshots
 
-**The start of `saved-a`, loaded from the database.**
+From the live run. The window was made as tall as each conversation, so no text is hidden.
 
-![Saved history with two chats listed and the first prompt and reply of saved-a](screenshots/01-history-start.png)
+**1. Before the restart.**
 
-**Its last question, asked after the restart.**
+![Saved history with chat A: the language is stated, then recalled](screenshots/01-before-restart.png)
 
-![The request for a closure example "in that language", answered with JavaScript code](screenshots/02-history-last-question.png)
+**2. After the restart.** The server was stopped and started, and the chat was opened again in a new browser session.
 
-**The same view at 375 px wide.**
+![Chat A with its earlier messages and a closure example in JavaScript, asked for with "in that language"](screenshots/02-after-restart.png)
 
-![Saved history on a 375 px screen: chat list above the transcript and message box, with no sideways scroll](screenshots/03-history-375px.png)
+**3. The same chat at 375 px wide.**
+
+![Saved history on a 375 px screen: chat list above the transcript and message box](screenshots/03-history-375px.png)
+
+**4. Another conversation.**
+
+![Chat B asks for the preferred language and is told there is no history showing it](screenshots/04-another-conversation.png)
 
 ## Server check (stubbed model)
 
