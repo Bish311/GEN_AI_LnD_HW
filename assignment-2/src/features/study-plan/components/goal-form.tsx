@@ -42,7 +42,14 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
       <h3 className="font-medium">{goal ? "Edit goal" : "New goal"}</h3>
       <div className="flex flex-col gap-2">
         <Label htmlFor="subject">Subject</Label>
-        <Input id="subject" name="subject" defaultValue={goal?.subject} maxLength={120} required />
+        <Input
+          id="subject"
+          name="subject"
+          defaultValue={goal?.subject}
+          maxLength={120}
+          readOnly={busy}
+          required
+        />
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="topics">Topics</Label>
@@ -51,6 +58,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
           name="topics"
           aria-describedby="topics-hint"
           defaultValue={goal?.topics.join("\n")}
+          readOnly={busy}
           required
         />
         <p id="topics-hint" className="text-sm text-muted-foreground">
@@ -64,6 +72,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
           name="deadline"
           type="date"
           defaultValue={goal && isoDay(goal.deadline)}
+          readOnly={busy}
           required
         />
       </div>
@@ -77,6 +86,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
           max={24}
           step="any"
           defaultValue={goal?.hoursPerDay}
+          readOnly={busy}
           required
         />
       </div>
