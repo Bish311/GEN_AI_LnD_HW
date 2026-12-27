@@ -121,6 +121,25 @@ The results are what the application guarantees. What the model says is not guar
 
 Automated tests cover these in `src/app/api/ai/chat/persistent-chat.test.ts` and `src/app/api/conversations/conversations.test.ts`. The restart test disconnects Mongoose and reconnects to the same database.
 
+## Server check (stubbed model)
+
+Run on the real app under both `next dev` and `next start`, against a **stubbed model**: no request reached a model provider. The stub replies with the messages it received, so these results show what the code sends and stores, not what a model would answer. The database was a throwaway MongoDB started by `mongodb-memory-server`, not the Docker one. Every row passed in both modes.
+
+| Check over HTTP | Observed |
+| --- | --- |
+| Two turns with one ID | The model received 2 messages, then 4 |
+| A second ID | 2 messages: nothing from the first conversation |
+| The same ID on the Map route | 2 messages: the two routes do not share history |
+| List conversations | Latest activity first, each titled with its first prompt |
+| Read a conversation | 4 messages in the order written |
+| Read an unknown conversation | 404 with a JSON error |
+| Missing ID, empty or 4,001-character prompt, invalid ID, non-JSON body | 400, no model call |
+| Provider error, empty reply, partial reply | 502, and no conversation was created |
+| App server restart | The list was unchanged and the next call had 6 messages |
+| Database stopped | All three routes gave a JSON 500 within about 5 seconds. The model was not called |
+| Database started again, app not restarted | The list loaded and the next call had 8 messages |
+| App started while the database was down | JSON 500 after 6 to 9 seconds on the first request, then 200 once the database was up |
+
 ## Limits
 
 **An ID is not ownership.** Anyone who can reach the server can list every conversation, read it, and continue it. Real use needs a signed-in user and an ownership check on all three routes.
@@ -128,5 +147,7 @@ Automated tests cover these in `src/app/api/ai/chat/persistent-chat.test.ts` and
 **Simultaneous turns in one conversation do not see each other.** Both read the same history, both are stored, and their order is the order the writes arrived.
 
 **Context grows without limit.** Every stored turn is sent again, so cost and latency rise until the model's context limit is reached. The conversation list is not paged either.
+
+**A reply can arrive before the turn is on disk.** The app does not ask MongoDB to wait for its journal. In one check run, killing the database process right after a reply lost that turn; a clean shutdown, as `docker compose stop` does, kept it.
 
 **A failed write can leave the list stale.** A conversation can show as recently updated, or exist with no messages, when its turn was not stored.

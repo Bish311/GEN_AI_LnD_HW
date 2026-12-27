@@ -127,6 +127,19 @@ The code validates input, picks the history by ID, orders the messages (system, 
 
 **Requests for one ID should run one at a time.** Two overlapping prompts do not see each other, and a reply that arrives after a `DELETE` stores its turn in a new history.
 
-## Live evidence
+## Server check (stubbed model)
 
-Replies from a real model will be added later.
+Run on the real app under both `next dev` and `next start`, against a **stubbed model**: no request reached a model provider. The stub replies with the messages it received, so these results show what the code sends and stores, not what a model would answer. Every row passed in both modes.
+
+| Check over HTTP | Observed |
+| --- | --- |
+| Stateless: follow-up question | The model received 2 messages: system prompt and current prompt |
+| Shared array: chat B asks after chat A | 4 messages, including chat A's prompt |
+| Map: chats A and B each ask a follow-up | 4 messages each, holding only that chat's earlier turn |
+| `DELETE` chat A | 204. A's next call had 2 messages. B's had 6, with its history intact |
+| `DELETE` an unknown ID | 204 |
+| Server restart | Map and shared array both empty: 2 messages on the next call |
+| Missing ID, empty or 4,001-character prompt, invalid ID, non-JSON body (all three chat routes) | 400 with a JSON error, no model call |
+| Invalid ID on `DELETE` | 400 |
+| Provider error, empty reply, partial reply (Map route) | 502 with a JSON error. Nothing stored |
+| Map route while the database is stopped | 200 |

@@ -31,6 +31,16 @@ From `assignment-3/`, follow the setup in the [memory tutor README](../01-memory
 
 `src/features/chats/chat-state.test.ts` covers the state rules. The network and keyboard behaviour was checked in a browser with intercepted responses, so no model was called.
 
+## Server check (stubbed model)
+
+Run on the real app under both `next dev` and `next start`, against a **stubbed model**: no request reached a model provider. The stub replies with the messages it received, so these results show what the code sends and stores, not what a model would answer. The check sent HTTP requests to the route this page uses; it did not drive the page. Every row passed in both modes.
+
+| Check over HTTP | Observed |
+| --- | --- |
+| Chats A and B each ask a follow-up | Each call held only that chat's earlier turn |
+| Backend failure | 502 with a JSON error, and the next call held no trace of the failed prompt |
+| Server restart, then reuse an ID | The call held no history |
+
 ## Three places a conversation lives
 
 | Place | What it holds | How long it lasts |
