@@ -3,6 +3,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { savedTitleLength } from "@/lib/cut-text";
 import { fetchConversations, fetchMessages, sendPrompt } from "../chat-api";
 import { chatReducer, emptyChatState } from "../chat-state";
 import { ChatComposer } from "./chat-composer";
@@ -27,6 +28,10 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
   const [createdId, setCreatedId] = useState<string | null>(null);
   const active = state.activeId === null ? null : state.chats[state.activeId];
   const listLoading = savedChats && !list.loaded && list.error === null;
+  const nothingSaved = list.loaded && state.order.length === 0;
+  let emptyText = "No chats yet. Start one to ask the tutor a question.";
+  if (savedChats) emptyText = "Choose a saved chat, or start a new one.";
+  if (nothingSaved) emptyText = "Start a new chat to ask the tutor a question.";
 
   useEffect(() => {
     if (!savedChats) return;
@@ -65,7 +70,7 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
     const prompt = active.draft.trim();
     if (!prompt) return;
     const { id } = active;
-    dispatch({ type: "sent", id });
+    dispatch({ type: "sent", id, titleLength: savedChats ? savedTitleLength : undefined });
     try {
       const response = await sendPrompt(endpoint, id, prompt);
       dispatch({ type: "answered", id, response });
@@ -95,7 +100,7 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
         {savedChats && (
           <p role="status" className="px-3 py-1 text-sm text-muted-foreground empty:absolute">
             {listLoading && "Loading saved chats"}
-            {list.loaded && state.order.length === 0 && "No saved chats yet"}
+            {nothingSaved && "No saved chats yet"}
           </p>
         )}
         {list.error !== null && (
@@ -157,11 +162,7 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
             )}
           </>
         ) : (
-          <p className="p-4 text-muted-foreground">
-            {savedChats
-              ? "Choose a saved chat, or start a new one."
-              : "No chats yet. Start one to ask the tutor a question."}
-          </p>
+          <p className="p-4 text-muted-foreground">{emptyText}</p>
         )}
       </section>
 

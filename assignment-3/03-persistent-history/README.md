@@ -38,7 +38,7 @@ GET /api/conversations/chat-1/messages
 200 { "conversationId": "chat-1", "messages": [ { "role": "user", "content": "..." }, { "role": "assistant", "content": "..." } ] }
 ```
 
-Messages are in the order they were written: by `createdAt`, then by `_id` when two share a timestamp.
+Messages are ordered by `createdAt`, which the app server's clock sets, then by `_id` when two share a timestamp. That is the order of the turns on one server, but not strictly the order the writes reached the database. Several servers with different clocks could reorder or interleave turns.
 
 - `conversationId`: 1 to 100 letters, digits, hyphens or underscores.
 - `prompt`: a string that is not blank, at most 4,000 characters after trimming.
@@ -144,7 +144,7 @@ Run on the real app under both `next dev` and `next start`, against a **stubbed 
 
 **An ID is not ownership.** Anyone who can reach the server can list every conversation, read it, and continue it. Real use needs a signed-in user and an ownership check on all three routes.
 
-**Simultaneous turns in one conversation do not see each other.** Both read the same history, both are stored, and their order is the order the writes arrived.
+**Simultaneous turns in one conversation do not see each other.** Both read the same history and both are stored. Their order follows the app server's clock and then `_id`, not strictly the order the writes reached the database. Several servers with different clocks could reorder or interleave them.
 
 **Context grows without limit.** Every stored turn is sent again, so cost and latency rise until the model's context limit is reached. The conversation list is not paged either.
 

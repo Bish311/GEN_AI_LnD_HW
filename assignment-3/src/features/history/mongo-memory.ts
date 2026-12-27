@@ -1,5 +1,5 @@
 import type { StoredMessage } from "@/features/tutor/turn";
-import { cutText } from "@/lib/cut-text";
+import { cutText, savedTitleLength } from "@/lib/cut-text";
 import { Conversation } from "./conversation";
 import { Message } from "./message";
 
@@ -18,7 +18,7 @@ export async function loadHistory(id: string): Promise<StoredMessage[]> {
 
 // Not atomic: a failed message write leaves the conversation without this turn.
 export async function saveTurn(id: string, prompt: string, answer: string): Promise<void> {
-  await Conversation.updateOne({ _id: id }, { $setOnInsert: { title: cutText(prompt, 100) } }, { upsert: true });
+  await Conversation.updateOne({ _id: id }, { $setOnInsert: { title: cutText(prompt, savedTitleLength) } }, { upsert: true });
   await Message.insertMany([
     { conversationId: id, role: "user", content: prompt },
     { conversationId: id, role: "assistant", content: answer },

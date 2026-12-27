@@ -118,6 +118,16 @@ describe("POST /api/ai/chat", () => {
     expect(model).not.toHaveBeenCalled();
   });
 
+  it("answers 500 without calling the model when the history read fails", async () => {
+    vi.spyOn(Message, "find").mockImplementationOnce(() => {
+      throw new Error("read failed");
+    });
+
+    expect((await ask("chat-a", "hi")).status).toBe(500);
+    expect(model).not.toHaveBeenCalled();
+    expect(await counts()).toEqual([0, 0]);
+  });
+
   it("answers 500 when the messages fail to save, leaving a readable empty conversation", async () => {
     vi.spyOn(Message, "insertMany").mockRejectedValueOnce(new Error("write failed"));
 
@@ -133,6 +143,9 @@ describe("POST /api/ai/chat", () => {
 
 describe("message storage", () => {
   it("reads by creation time, then by _id", async () => {
+    // The compound index already returns this order, which would hide a missing sort.
+    await Message.init();
+    await Message.collection.dropIndexes();
     const early = new Date("2026-01-01T10:00:00Z");
     const record = (hex: string, createdAt: Date, content: string) => ({
       _id: new mongoose.Types.ObjectId(hex.repeat(24)),
@@ -151,7 +164,7 @@ describe("message storage", () => {
   });
 
   it("has the compound index", async () => {
-    await Message.init();
+    await Message.createIndexes();
     const indexes = JSON.stringify(await Message.collection.indexes());
 
     expect(indexes).toContain('"key":{"conversationId":1,"createdAt":1,"_id":1}');

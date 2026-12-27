@@ -253,10 +253,25 @@ describe("chatReducer with saved chats", () => {
     expect(state.chats.a).toBe(before.chats.a);
   });
 
-  it("lists a saved chat whose ID is also an object property name", () => {
-    const state = run([{ type: "listed", conversations: [{ id: "constructor", title: "Saved" }] }]);
+  it.each(["constructor", "__proto__"])("keeps a saved chat whose ID is the property name %s", (id) => {
+    const state = run([
+      { type: "listed", conversations: [{ id, title: "Saved" }, ...conversations] },
+      { type: "opened", id: "s1", messages },
+    ]);
 
-    expect(state.order).toEqual(["constructor"]);
+    expect(state.order).toEqual([id, "s1", "s2"]);
+    expect(Object.hasOwn(state.chats, id)).toBe(true);
+    expect(state.chats[id]).toMatchObject({ id, title: "Saved", messages: null });
+  });
+
+  it("cuts a new title to the length the send asks for", () => {
+    const state = run([
+      { type: "created", id: "a" },
+      { type: "drafted", id: "a", draft: "x".repeat(150) },
+      { type: "sent", id: "a", titleLength: 100 },
+    ]);
+
+    expect(state.chats.a.title).toBe("x".repeat(100));
   });
 
   it("cannot send in a saved chat before it is opened", () => {
