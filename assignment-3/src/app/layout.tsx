@@ -7,7 +7,7 @@ import "./globals.css";
 const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] });
 
 // Only for text the model wrote, so the typeface says who is speaking.
-const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
+const literata = Literata({ variable: "--font-literata", subsets: ["latin"], style: ["normal", "italic"] });
 
 // Only for code.
 const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: "400" });

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, type ReactNode } from "react";
 import Markdown, { type Components } from "react-markdown";
 
 type Children = { children?: ReactNode };
@@ -12,7 +12,9 @@ function Subheading({ children }: Children) {
   return <h4 className="font-semibold">{children}</h4>;
 }
 
-const listClass = "space-y-1 pl-6 [&_li>*+*]:mt-2";
+// Only an item of text alone keeps its line breaks: around a block, the kept newlines would show as blank lines.
+const listClass =
+  "space-y-1 pl-6 [&_li>*+*]:mt-2 [&_li>pre]:mt-2 [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote))]:whitespace-pre-line [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote))_br]:hidden";
 
 const components: Components = {
   h1: Heading,
@@ -21,8 +23,8 @@ const components: Components = {
   h4: Subheading,
   h5: Subheading,
   h6: Subheading,
-  // Plans put each task on its own line with a single line break.
-  p: ({ children }) => <p className="whitespace-pre-line">{children}</p>,
+  // Plans put each task on its own line with a single line break. A hard break's <br> would add a blank line.
+  p: ({ children }) => <p className="whitespace-pre-line [&_br]:hidden">{children}</p>,
   ul: ({ children }) => <ul className={`list-disc ${listClass}`}>{children}</ul>,
   ol: ({ children, start }) => (
     <ol start={start} className={`list-decimal ${listClass}`}>
@@ -51,14 +53,16 @@ const components: Components = {
       {children}
     </pre>
   ),
-  code: ({ children }) => <code className="bg-card px-1 font-mono text-[0.875rem]">{children}</code>,
+  // Plex Mono is loaded in one weight, so bold around code must not fake another.
+  code: ({ children }) => <code className="bg-card px-1 font-mono text-[0.875rem] font-normal">{children}</code>,
 };
 
 // Text the model wrote: Markdown with raw HTML left off, in the face that marks it as the model's.
-export function ModelText({ text }: { text: string }) {
+// Memoized: typing a message must not parse every earlier reply again.
+export const ModelText = memo(function ModelText({ text }: { text: string }) {
   return (
     <div className="space-y-4 font-serif text-[1.0625rem] leading-[1.65] wrap-anywhere">
       <Markdown components={components}>{text}</Markdown>
     </div>
   );
-}
+});

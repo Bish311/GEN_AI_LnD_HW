@@ -20,7 +20,16 @@ describe("ModelText", () => {
   });
 
   it("keeps single line breaks", () => {
-    expect(render("Day 1\nRead: 30 minutes")).toContain('<p class="whitespace-pre-line">Day 1\nRead: 30 minutes</p>');
+    expect(render("Day 1\nRead: 30 minutes")).toMatch(/<p class="whitespace-pre-line[^"]*">Day 1\nRead: 30 minutes<\/p>/);
+  });
+
+  it("breaks a line once for a Markdown hard break", () => {
+    // The element is hidden because the newline kept after it already breaks the line.
+    expect(render("Day 1  \nRead")).toContain('<p class="whitespace-pre-line [&amp;_br]:hidden">Day 1<br/>\nRead</p>');
+  });
+
+  it("never makes code bold, because only one weight is loaded", () => {
+    expect(render("**`count`**")).toMatch(/<code class="[^"]*\bfont-normal\b/);
   });
 
   it("keeps reply headings below the page's own", () => {
