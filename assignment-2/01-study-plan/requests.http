@@ -1,0 +1,120 @@
+# Scenarios from the assignment, for the VS Code REST Client. Run from the top.
+# Start the app first (npm run dev). Each preview of a valid goal calls the model once and uses one request of the daily limit.
+# The "empty model answer" scenario cannot be sent over HTTP; plans.test.ts covers it.
+@base = http://localhost:3010/api
+
+### Goal four days after today, 1.5 hours a day
+# @name createGoal
+POST {{base}}/goals
+Content-Type: application/json
+
+{
+  "subject": "React",
+  "topics": ["Hooks", "Routing", "Redux"],
+  "deadline": "{{$datetime "YYYY-MM-DD" 4 d}}",
+  "hoursPerDay": 1.5,
+  "proficiency": "Beginner"
+}
+
+### Preview: 200, days 5, availableHours 7.5 (calls the model)
+# @name preview
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "{{createGoal.response.body.$._id}}" }
+
+### Regenerate: the same request again, 200 (calls the model)
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "{{createGoal.response.body.$._id}}" }
+
+### No new documents after preview and regenerate
+GET {{base}}/plans
+
+### Confirm the preview: 201 with source "ai"
+POST {{base}}/plans/confirm
+Content-Type: application/json
+
+{{preview.response.body.*}}
+
+### Edit the goal
+PATCH {{base}}/goals/{{createGoal.response.body.$._id}}
+Content-Type: application/json
+
+{ "hoursPerDay": 2 }
+
+### Confirm the old preview again: 409
+POST {{base}}/plans/confirm
+Content-Type: application/json
+
+{{preview.response.body.*}}
+
+### Goal due today
+# @name todayGoal
+POST {{base}}/goals
+Content-Type: application/json
+
+{
+  "subject": "React recap",
+  "topics": ["Hooks"],
+  "deadline": "{{$datetime "YYYY-MM-DD"}}",
+  "hoursPerDay": 1.5,
+  "proficiency": "Beginner"
+}
+
+### Preview: 200, days 1 (calls the model)
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "{{todayGoal.response.body.$._id}}" }
+
+### Goal whose deadline has passed
+# @name pastGoal
+POST {{base}}/goals
+Content-Type: application/json
+
+{
+  "subject": "Past deadline",
+  "topics": ["Hooks"],
+  "deadline": "{{$datetime "YYYY-MM-DD" -1 d}}",
+  "hoursPerDay": 1.5,
+  "proficiency": "Beginner"
+}
+
+### Preview: 400, no model call
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "{{pastGoal.response.body.$._id}}" }
+
+### Goal more than 30 days away
+# @name longGoal
+POST {{base}}/goals
+Content-Type: application/json
+
+{
+  "subject": "Long plan",
+  "topics": ["Hooks"],
+  "deadline": "{{$datetime "YYYY-MM-DD" 30 d}}",
+  "hoursPerDay": 1.5,
+  "proficiency": "Beginner"
+}
+
+### Preview: 400, no model call
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "{{longGoal.response.body.$._id}}" }
+
+### Invalid ID: 400
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "abc" }
+
+### Unknown ID: 404
+POST {{base}}/plans/preview
+Content-Type: application/json
+
+{ "goalId": "507f1f77bcf86cd799439011" }
