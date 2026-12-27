@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -14,7 +15,7 @@ import { requestJson } from "@/lib/api-client";
 import type { Profile } from "../types";
 import { PracticePanel } from "./practice-panel";
 import { ProfileForm } from "./profile-form";
-import { messageOf, RequestStatus } from "./request-status";
+import { messageOf, RequestStatus, type RequestState } from "./request-status";
 import { ReviewHistory } from "./review-history";
 
 function profileName(profile: Profile): string {
@@ -26,17 +27,30 @@ export function InterviewWorkspace() {
   const [profileId, setProfileId] = useState("");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [tab, setTab] = useState("profile");
+  const [reviewStates, setReviewStates] = useState<Record<string, RequestState>>({});
+  const reviewState = reviewStates[profileId];
+  const elsewhere = tab === "practice" ? undefined : reviewState;
   const profile = profiles.find((item) => item._id === profileId);
 
   useEffect(() => {
     requestJson<Profile[]>("/api/profiles")
       .then((loaded) => {
         setProfiles(loaded);
-        setProfileId(loaded[0]?._id ?? "");
+        setProfileId((current) => current || (loaded[0]?._id ?? ""));
       })
       .catch((caught: unknown) => setLoadError(messageOf(caught)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
+
+  function retry() {
+    // The button unmounts, so focus moves to the page heading first.
+    document.getElementById("interview-heading")?.focus();
+    setLoading(true);
+    setLoadError("");
+    setAttempt(attempt + 1);
+  }
 
   function addProfile(saved: Profile) {
     setProfiles((current) => [saved, ...current]);
@@ -53,6 +67,11 @@ export function InterviewWorkspace() {
         message={loading ? "Loading profiles…" : loadError ? "" : "Profiles loaded."}
         error={loadError}
       />
+      {loadError && (
+        <Button variant="outline" className="self-start" onClick={retry}>
+          Try again
+        </Button>
+      )}
 
       {profile && (
         <div className="flex flex-col gap-2">
@@ -75,12 +94,17 @@ export function InterviewWorkspace() {
         </div>
       )}
 
-      <Tabs defaultValue="profile">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="practice">Practice</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
+        {/* The Practice panel is hidden on other tabs, so its review result shows here. */}
+        <RequestStatus
+          message={elsewhere?.message ?? ""}
+          error={elsewhere?.error ? `Review not saved. ${elsewhere.error}` : ""}
+        />
         {/* Kept mounted so typed text and questions survive a tab change. */}
         <TabsContent value="profile" keepMounted>
           <ProfileForm loading={loading} onSaved={addProfile} />
@@ -88,13 +112,23 @@ export function InterviewWorkspace() {
         <TabsContent value="practice" keepMounted>
           {profiles.map((item) => (
             <div key={item._id} hidden={item._id !== profileId}>
-              <PracticePanel profileId={item._id} />
+              <PracticePanel
+                profileId={item._id}
+                onReview={(state) =>
+                  setReviewStates((current) => ({ ...current, [item._id]: state }))
+                }
+              />
             </div>
           ))}
           {!profile && noProfile}
         </TabsContent>
         <TabsContent value="history">
-          {profile ? <ReviewHistory key={profile._id} profileId={profile._id} /> : noProfile}
+          {/* A new key when a review starts or ends makes History read the database again. */}
+          {profile ? (
+            <ReviewHistory key={`${profile._id} ${reviewState?.busy}`} profileId={profile._id} />
+          ) : (
+            noProfile
+          )}
         </TabsContent>
       </Tabs>
     </div>

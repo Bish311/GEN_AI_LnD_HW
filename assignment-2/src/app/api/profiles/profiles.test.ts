@@ -59,6 +59,12 @@ describe("POST /api/profiles", () => {
   });
 });
 
+describe("InterviewProfile", () => {
+  it("refuses an empty topic list", async () => {
+    await expect(InterviewProfile.create({ ...profile, topics: [] })).rejects.toThrow("topics");
+  });
+});
+
 describe("GET /api/profiles", () => {
   it("lists profiles newest first", async () => {
     await create(profile);

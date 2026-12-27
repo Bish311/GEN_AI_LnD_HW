@@ -10,8 +10,11 @@ From `assignment-2/`, with the variables in `.env.example` set in `.env`:
 ```bash
 npm install
 docker compose up -d
+npm run seed
 npm run dev
 ```
+
+`npm run seed` adds a Beginner and an Advanced frontend profile if they are missing.
 
 Open http://localhost:3010/interview. Tests run with `npm test` and use an in-memory database and a
 faked model.

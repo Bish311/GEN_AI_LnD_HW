@@ -5,7 +5,11 @@ const interviewProfileSchema = new mongoose.Schema(
   {
     role: { type: String, required: true, maxlength: 120 },
     experienceLevel: { type: String, required: true, enum: experienceLevels },
-    topics: { type: [String], required: true },
+    topics: {
+      type: [String],
+      required: true,
+      validate: (topics: string[]) => topics.length > 0,
+    },
   },
   { timestamps: true },
 );

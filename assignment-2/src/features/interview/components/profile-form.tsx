@@ -32,7 +32,7 @@ export function ProfileForm({ loading, onSaved }: ProfileFormProps) {
       experienceLevel: String(form.get("experienceLevel")),
       topics,
     };
-    run("Saving the profile…", "Profile saved and selected.", async () => {
+    run("Saving the profile…", "Profile saved.", async () => {
       onSaved(await requestJson<Profile>("/api/profiles", "POST", body));
       element.reset();
     });
@@ -74,7 +74,7 @@ export function ProfileForm({ loading, onSaved }: ProfileFormProps) {
             required
           />
           <p id="topics-hint" className="text-sm text-muted-foreground">
-            One per line, up to 10.
+            One per line, up to 10, each up to 60 characters.
           </p>
         </div>
         <Button type="submit" className="self-start" disabled={busy || loading} focusableWhenDisabled>

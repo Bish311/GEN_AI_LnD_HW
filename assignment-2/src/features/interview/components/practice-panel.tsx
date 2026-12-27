@@ -5,14 +5,16 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/api-client";
 import type { Questions, Review } from "../types";
-import { RequestStatus, useRequest } from "./request-status";
+import { RequestStatus, useRequest, type RequestState } from "./request-status";
+
+type PracticePanelProps = { profileId: string; onReview: (state: RequestState) => void };
 
 // One panel per profile, so a late reply and typed text stay with their own profile.
-export function PracticePanel({ profileId }: { profileId: string }) {
+export function PracticePanel({ profileId, onReview }: PracticePanelProps) {
   const [questions, setQuestions] = useState<Questions>();
   const [review, setReview] = useState<Review>();
   const generation = useRequest();
-  const evaluation = useRequest();
+  const evaluation = useRequest(onReview);
   const id = useId();
 
   function generate(event: SubmitEvent<HTMLFormElement>) {
@@ -117,6 +119,9 @@ export function PracticePanel({ profileId }: { profileId: string }) {
         {review && (
           <div className="mt-2 border-t pt-4">
             <h3 className="font-medium">Feedback</h3>
+            <p className="mt-1 max-w-[70ch] text-sm break-words whitespace-pre-wrap text-muted-foreground">
+              Question: {review.question}
+            </p>
             <p className="mt-2 max-w-[70ch] text-base leading-7 break-words whitespace-pre-wrap">
               {review.feedback}
             </p>

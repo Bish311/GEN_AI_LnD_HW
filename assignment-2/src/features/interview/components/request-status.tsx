@@ -5,9 +5,16 @@ export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
 }
 
-export function useRequest() {
-  const [status, setStatus] = useState({ busy: false, message: "", error: "" });
+export type RequestState = { busy: boolean; message: string; error: string };
+
+export function useRequest(report?: (state: RequestState) => void) {
+  const [status, setState] = useState<RequestState>({ busy: false, message: "", error: "" });
   const running = useRef(false);
+
+  function setStatus(next: RequestState) {
+    setState(next);
+    report?.(next);
+  }
 
   // State updates land after a re-render, so only the ref can stop a double-click.
   async function run(progress: string, done: string, work: () => Promise<void>) {
@@ -38,9 +45,11 @@ export function RequestStatus({ message, error }: { message: string; error: stri
       <p role="status" className="min-h-5 text-sm text-muted-foreground">
         {message}
       </p>
-      {error && <Alert ref={reveal} variant="destructive">
+      {error && (
+        <Alert ref={reveal} variant="destructive">
           {error}
-        </Alert>}
+        </Alert>
+      )}
     </>
   );
 }
