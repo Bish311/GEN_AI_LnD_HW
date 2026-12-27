@@ -1,0 +1,46 @@
+import { useRef, useState } from "react";
+import { Alert } from "@/components/ui/alert";
+
+export function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : "Something went wrong.";
+}
+
+export function useRequest() {
+  const [status, setStatus] = useState({ busy: false, message: "", error: "" });
+  const running = useRef(false);
+
+  // State updates land after a re-render, so only the ref can stop a double-click.
+  async function run(progress: string, done: string, work: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
+    setStatus({ busy: true, message: progress, error: "" });
+    try {
+      await work();
+      setStatus({ busy: false, message: done, error: "" });
+    } catch (caught) {
+      setStatus({ busy: false, message: "", error: messageOf(caught) });
+    } finally {
+      running.current = false;
+    }
+  }
+
+  return { ...status, run };
+}
+
+// Module level, so React calls it once when the alert appears and not on every render.
+function reveal(node: HTMLDivElement | null) {
+  node?.scrollIntoView({ block: "nearest" });
+}
+
+export function RequestStatus({ message, error }: { message: string; error: string }) {
+  return (
+    <>
+      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+        {message}
+      </p>
+      {error && <Alert ref={reveal} variant="destructive">
+          {error}
+        </Alert>}
+    </>
+  );
+}

@@ -1,0 +1,9 @@
+import { reviewAnswer } from "@/features/interview/interview-service";
+import { handleRoute, readJson } from "@/lib/http";
+
+export async function POST(request: Request) {
+  return handleRoute(async () => {
+    const review = await reviewAnswer(await readJson(request));
+    return Response.json(review, { status: 201 });
+  });
+}
