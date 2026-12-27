@@ -7,7 +7,7 @@ export function ChatList({ state, markUnsaved, onSelect }: ChatListProps) {
   return (
     <ul
       aria-label="Your chats"
-      className="-mx-2 flex max-h-27 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:min-h-24 md:flex-1"
+      className="-mx-2 flex max-h-27 flex-col gap-0.5 overflow-y-auto p-1 md:-mx-3 md:max-h-none"
     >
       {state.order.map((id) => {
         const chat = state.chats[id];
@@ -23,7 +23,7 @@ export function ChatList({ state, markUnsaved, onSelect }: ChatListProps) {
               className={cn(
                 "flex w-full flex-col rounded-md px-2 py-2 text-left text-sm transition-colors",
                 id === state.activeId
-                  ? "bg-secondary font-semibold text-foreground"
+                  ? "bg-secondary font-semibold text-foreground forced-colors:underline"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >

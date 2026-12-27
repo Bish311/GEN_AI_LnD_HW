@@ -7,14 +7,14 @@
 
 /* Windows tall enough to hold the whole app; shorter ones scroll the page instead. */
 @custom-variant fit {
-  @media (min-height: 44rem), (min-width: 48rem) and (min-height: 34rem) {
+  @media (min-height: 52rem), (min-width: 48rem) and (min-height: 34rem) {
     @slot;
   }
 }
 
 /* Windows that scroll the page but have room to keep the message box pinned. Pinned inside `fit`, it could cover the transcript. */
 @custom-variant pin {
-  @media (34rem <= height < 44rem) and (width < 48rem) {
+  @media (34rem <= height < 52rem) and (width < 48rem) {
     @slot;
   }
 }

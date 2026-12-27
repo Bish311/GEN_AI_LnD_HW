@@ -94,7 +94,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
 
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-[70rem] flex-1 flex-col gap-3 p-3 sm:px-4 md:flex-row md:gap-4 md:py-6">
-      <div className="panel flex shrink-0 flex-col gap-2 p-3 md:min-h-0 md:w-64 md:gap-3 md:self-start md:overflow-y-auto md:p-4">
+      <div className="panel flex shrink-0 flex-col gap-2 p-3 md:max-h-full md:min-h-0 md:w-64 md:gap-3 md:self-start md:overflow-y-auto md:p-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 md:flex-col md:flex-nowrap md:items-stretch md:justify-start">
           <h1 className="text-2xl font-semibold">{title}</h1>
           <p className="order-last w-full text-[0.8125rem] text-muted-foreground md:order-none md:text-sm">{note}</p>
