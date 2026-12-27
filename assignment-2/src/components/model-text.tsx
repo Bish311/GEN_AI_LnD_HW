@@ -14,7 +14,7 @@ function Subheading({ children }: Children) {
 
 // Only an item of text alone keeps its line breaks: around a block, the kept newlines would show as blank lines.
 const listClass =
-  "space-y-1 pl-6 [&_li>*+*]:mt-2 [&_li>pre]:mt-2 [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote))]:whitespace-pre-line [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote))_br]:hidden";
+  "space-y-1 pl-6 [&_li>*+*]:mt-2 [&_li>pre]:mt-2 [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote,>h3,>h4,>hr))]:whitespace-pre-line [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote,>h3,>h4,>hr))_br]:hidden";
 
 function textOf(node: ReactNode): string {
   if (isValidElement<Children>(node)) return textOf(node.props.children);
@@ -34,7 +34,9 @@ function splitTitle(children: ReactNode): [ReactNode[], ReactNode[]] | null {
       title += textOf(node);
       continue;
     }
-    if (title.includes("\n") || title.length + end > 60) return null;
+    const line = title + node.slice(0, end);
+    // A label ("Validation: ...") or a whole sentence is ordinary text, not a section's name.
+    if (line.length > 60 || /[\n:]|[.?!]\s*$/.test(line)) return null;
     const head = [...nodes.slice(0, index), node.slice(0, end)];
     return [head, [node.slice(end), ...nodes.slice(index + 1)]];
   }

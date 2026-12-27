@@ -1,4 +1,4 @@
-import { useId, useState, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,15 @@ export function PracticePanel(props: PracticePanelProps) {
   const generation = useRequest(onGeneration);
   const evaluation = useRequest(onReview);
   const id = useId();
+  const evaluationStatus = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    // The status line sits under the button, which may be at the window's bottom edge.
+    const line = evaluationStatus.current;
+    if (review && line && line.getBoundingClientRect().bottom > window.innerHeight) {
+      line.scrollIntoView({ block: "nearest" });
+    }
+  }, [review]);
 
   function generate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -128,7 +137,7 @@ export function PracticePanel(props: PracticePanelProps) {
           >
             Review answer
           </Button>
-          <RequestStatus message={evaluation.message} error={evaluation.error} />
+          <RequestStatus ref={evaluationStatus} message={evaluation.message} error={evaluation.error} />
         </form>
         {review && (
           <div className="mt-8">

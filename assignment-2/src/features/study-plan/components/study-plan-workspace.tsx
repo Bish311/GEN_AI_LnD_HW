@@ -48,6 +48,7 @@ export function StudyPlanWorkspace() {
   const draftHeading = useRef<HTMLHeadingElement>(null);
   const goal = goals.find((item) => item._id === goalId);
   const busy = loading || request.busy;
+  const loaded = !loading && !loadError;
 
   useEffect(() => {
     Promise.all([requestJson<Goal[]>("/api/goals"), requestJson<SavedPlan[]>("/api/plans")])
@@ -180,7 +181,7 @@ export function StudyPlanWorkspace() {
           New goal
         </Button>
       )}
-      <details open={!loading && !goal}>
+      <details open={loaded && !goal}>
         <summary className={summaryStyle}>{goal ? "Edit goal" : "Goal details"}</summary>
         <GoalForm
           key={goal ? `${goal._id} ${goal.updatedAt}` : "new"}
@@ -208,13 +209,14 @@ export function StudyPlanWorkspace() {
       <PlanDraft
         preview={preview}
         hasGoal={goal !== undefined}
+        loaded={loaded}
         busy={busy}
         status={statusFor("draft")}
         headingRef={draftHeading}
         onPreview={requestPreview}
         onConfirm={confirmPreview}
       />
-      <SavedPlans plans={plans} loaded={!loading && !loadError} />
+      <SavedPlans plans={plans} loaded={loaded} />
     </SplitPage>
   );
 }

@@ -158,6 +158,7 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
       {submission.codeExcerpt ? (
         <pre
           tabIndex={0}
+          role="group"
           aria-label="Code excerpt"
           className="mt-1 max-h-64 overflow-auto bg-card p-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
         >

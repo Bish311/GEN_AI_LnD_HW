@@ -36,7 +36,7 @@ export function SubmissionForm({ rubric, first, onSaved }: SubmissionFormProps) 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4 pt-2">
       <p className="text-sm break-words text-muted-foreground">
-        {rubric ? `Reviewed against the rubric “${rubric.title}”.` : "Save a rubric first."}
+        {rubric ? `Reviewed against the rubric “${rubric.title}”. Change it under Rubric.` : "Save a rubric first."}
       </p>
       <div className="flex flex-col gap-2">
         <Label htmlFor="project-name">Project name</Label>

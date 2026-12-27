@@ -27,6 +27,21 @@ describe("ModelText", () => {
     expect(render("Day 1\nRead: 30 minutes")).toMatch(/<p class="[^"]*not-first:mt-6[^"]*"><span class="font-semibold">Day 1<\/span>\nRead: 30 minutes<\/p>/);
   });
 
+  it("leaves a first line with a label or a full sentence as it is", () => {
+    const criterion = "Functionality: Creates a note and lists saved notes.\nObservation: The code saves it.";
+    const task = "### Day 1\n\nLearn useState: 30 minutes\nPractice: 20 minutes";
+
+    for (const text of [criterion, task, "It works.\nBut not yet", "Why though?\nBecause", "Well done!\nNext"]) {
+      expect(render(text)).not.toContain('<span class="font-semibold">');
+    }
+  });
+
+  it("still sets the real section names apart", () => {
+    for (const title of ["Day 1", "Correctness", "Missing concepts", "Reasoning", "One concrete improvement"]) {
+      expect(render(`${title}\nSome words.`)).toContain(`<span class="font-semibold">${title}</span>`);
+    }
+  });
+
   it("leaves a paragraph with a long first line as it is", () => {
     const sentence = "A closure keeps the variables of the scope that it was created in,\nlong after that scope has returned.";
 

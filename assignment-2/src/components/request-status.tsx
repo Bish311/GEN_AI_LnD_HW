@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type Ref } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -45,10 +45,12 @@ function reveal(node: HTMLDivElement | null) {
   node?.scrollIntoView({ block: "nearest" });
 }
 
-export function RequestStatus({ message, error }: { message: string; error: string }) {
+type RequestStatusProps = { message: string; error: string; ref?: Ref<HTMLParagraphElement> };
+
+export function RequestStatus({ message, error, ref }: RequestStatusProps) {
   return (
     <>
-      <p role="status" className="text-sm text-muted-foreground empty:sr-only">
+      <p ref={ref} role="status" className="text-sm text-muted-foreground empty:sr-only">
         {message}
       </p>
       {error && (

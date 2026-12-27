@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { LoadStatus, messageOf, RequestStatus, type RequestState } from "@/components/request-status";
 import { SplitPage, summaryStyle } from "@/components/split-page";
 import { Label } from "@/components/ui/label";
@@ -34,6 +35,22 @@ export function ReviewerWorkspace() {
   const ready = !loading && !loadError;
   const elsewhere = submissions.find((item) => item._id === latestId && item._id !== selectedId);
   const elsewhereState = elsewhere && states[elsewhere._id];
+  const needsRubric = ready && rubrics.length === 0;
+  const needsSubmission = ready && rubric !== undefined && submissions.length === 0;
+  const newRubric = useRef<HTMLDetailsElement>(null);
+  const newSubmission = useRef<HTMLDetailsElement>(null);
+
+  // Only ever opens: closing a form would hide the message about the save just made in it.
+  useEffect(() => {
+    if (needsRubric) newRubric.current?.setAttribute("open", "");
+    if (needsSubmission) {
+      newSubmission.current?.setAttribute("open", "");
+      // The form that opens above would push the new rubric's message off the screen.
+      if (newRubric.current?.open) {
+        newRubric.current.querySelector('[role="status"]')?.scrollIntoView({ block: "nearest" });
+      }
+    }
+  }, [needsRubric, needsSubmission]);
 
   useEffect(() => {
     Promise.all([
@@ -61,8 +78,15 @@ export function ReviewerWorkspace() {
   }
 
   function open(id: string) {
-    setSelectedId(id);
-    setOpenIds((current) => (current.includes(id) ? current : [...current, id]));
+    // Rendered now, so the review's heading is there to be measured.
+    flushSync(() => {
+      setSelectedId(id);
+      setOpenIds((current) => (current.includes(id) ? current : [...current, id]));
+    });
+    const heading = document.getElementById(`review-${id}`);
+    if (!heading) return;
+    const { top, bottom } = heading.getBoundingClientRect();
+    if (top < 0 || bottom > window.innerHeight) heading.scrollIntoView({ block: "start" });
   }
 
   function addRubric(saved: Rubric) {
@@ -133,7 +157,7 @@ export function ReviewerWorkspace() {
           }
           error={elsewhereState?.error ? `${elsewhere?.projectName}: ${elsewhereState.error}` : ""}
         />
-        <details>
+        <details ref={newSubmission}>
           <summary className={summaryStyle}>
             <h2 className="inline">New submission</h2>
           </summary>
@@ -185,7 +209,7 @@ export function ReviewerWorkspace() {
         {ready && !rubric && (
           <p className="text-sm text-muted-foreground">No rubrics yet. Open New rubric to add one.</p>
         )}
-        <details>
+        <details ref={newRubric}>
           <summary className={summaryStyle}>New rubric</summary>
           <RubricForm loading={loading} first={ready && rubrics.length === 0} onSaved={addRubric} />
         </details>
@@ -204,7 +228,7 @@ export function ReviewerWorkspace() {
       />
       {ready && submissions.length === 0 && (
         <p className="text-muted-foreground">
-          No submissions yet. Save a rubric, then open New submission.
+          No submissions yet. {rubric ? "Add one under New submission." : "Save a rubric, then open New submission."}
         </p>
       )}
       {submissions.map(

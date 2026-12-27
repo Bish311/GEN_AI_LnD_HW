@@ -7,6 +7,7 @@ import type { PlanPreview } from "../types";
 type PlanDraftProps = {
   preview?: PlanPreview;
   hasGoal: boolean;
+  loaded: boolean;
   busy: boolean;
   status: { message: string; error: string };
   headingRef: Ref<HTMLHeadingElement>;
@@ -15,17 +16,17 @@ type PlanDraftProps = {
 };
 
 export function PlanDraft(props: PlanDraftProps) {
-  const { preview, hasGoal, busy, status, headingRef, onPreview, onConfirm } = props;
+  const { preview, hasGoal, loaded, busy, status, headingRef, onPreview, onConfirm } = props;
   const hint = hasGoal
     ? "The preview uses the saved goal. Nothing is saved until you confirm."
-    : "Save a goal to preview its plan.";
+    : loaded && "Save a goal to preview its plan.";
 
   return (
     <section aria-labelledby="draft-heading">
       <h2 ref={headingRef} tabIndex={-1} id="draft-heading" className="rounded-md text-lg font-semibold">
         {preview ? "Draft, not saved" : "Plan preview"}
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
+      {hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
       {preview && (
         <>
           <p className="mt-1 text-sm">
