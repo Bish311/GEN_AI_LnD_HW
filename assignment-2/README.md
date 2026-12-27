@@ -12,6 +12,10 @@ approves it. Interview questions and answer feedback are saved as soon as they a
 
 `/` redirects to `/study-plan`.
 
+## Live results
+
+Run on 2026-12-27 with `nvidia/nemotron-3.5-super-vl:free`, 12 live model requests in all: 3 for assignment 01, 6 for 02 and 3 for 03. Results: [01](01-study-plan/README.md#live-results), [02](02-interview-prep/README.md#live-results), [03](03-project-reviewer/README.md#live-results).
+
 ## Setup
 
 Needs Node.js 22.13 or later on the 22 line, or Node.js 24 (checked on 22.14.0), npm, and Docker

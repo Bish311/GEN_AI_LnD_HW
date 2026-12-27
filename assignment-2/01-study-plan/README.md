@@ -69,6 +69,52 @@ The model is asked, but not forced, to: write plain text day by day, include pra
 give a time per activity, stay within the daily budget and match the proficiency. A prompt cannot
 guarantee any of these, so read the times in a draft before confirming it.
 
+## Live results
+
+Run on 2026-12-27 over HTTP against `nvidia/nemotron-3.5-super-vl:free`: 3 of the week's 12 live model requests. Quotes are copied from the responses. Pass or fail is judged against the brief's acceptance tests. Numbers in brackets point to the screenshots below.
+
+| Scenario | Input | What the response showed | Result |
+| --- | --- | --- | --- |
+| Goal four days after today, 1.5 hours a day | React: Hooks, Routing, Redux; Beginner; due 2026-12-31 | 5 days and 7.5 hours (counted by code). The plan has "Day 1" to "Day 5", with lines such as "Learn useState and useEffect basics: 30 minutes" and, on the last day, "Mini project: combine Hooks, Routing, and Redux: 40 minutes" (1) | Pass |
+| Preview and regenerate | The same goal, twice | A different draft, such as "09:00 - 09:20: Introduction to React Hooks and useState concept (20 minutes)". The list of saved plans was still empty | Pass |
+| Confirm a preview | The second draft | 201 with `source: "ai"` and the React goal's `goalId`. One plan saved (2) | Pass |
+| Goal edited after preview | Hours a day changed to 2, then the old draft confirmed again | 409, "Goal changed. Preview again." (3) | Pass |
+| Deadline today | React recap: Hooks; due 2026-12-27 | 1 day. "Study time available: 1.5 hours", then six tasks and "Total time: 90 minutes" (4) | Pass |
+
+Confirming and editing call no model. Not run live: a past deadline or more than 30 days (400), an invalid or unknown ID (400, 404) and an empty model answer (502). The tests and the server check below cover them with a stubbed model.
+
+The second draft also put a clock time on every task. The goal holds no time of day, so those times are the model's own.
+
+### Time budget
+
+The minutes of every task line in the three real plans, added up separately from the model's own total lines.
+
+| Plan | Day 1 | Day 2 | Day 3 | Day 4 | Day 5 | Sum | Budget |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| First preview | 90 | 90 | 90 | 90 | 90 | 450 minutes | 7.5 hours |
+| Regenerated, then saved | 90 | 90 | 90 | 90 | 90 | 450 minutes | 7.5 hours |
+| Deadline today | 90 | | | | | 90 minutes | 1.5 hours |
+
+### Screenshots
+
+Taken from the final build, with no model call. Image 2 is the saved plan, read from the database of the live run. Images 1 and 4 replay saved previews, and image 1 also replays the goal as it was before the edit. Image 3 replays a saved preview, then the browser answers the confirm request with the route's own 409 body.
+
+**1. A preview, not saved.**
+
+![Draft, not saved: 5 days, 7.5 hours available, with the tasks and totals of Day 1 to Day 3](screenshots/01-draft-preview.png)
+
+**2. The saved plan.**
+
+![The saved plan AI Study Plan: React, opened, with timed tasks for Day 1 and Day 2](screenshots/02-saved-plan.png)
+
+**3. Confirming after the goal changed.**
+
+![The message Goal changed. Preview again. under the Preview plan button, with the goal now at 2 hours a day and one saved plan](screenshots/03-goal-changed.png)
+
+**4. A one-day plan.**
+
+![A draft for React recap: 1 day, 1.5 hours available, six tasks and a total of 90 minutes](screenshots/04-one-day-plan.png)
+
 ## Server check
 
 Run over HTTP against a production build (`next start`) and a throwaway in-memory MongoDB, with the
