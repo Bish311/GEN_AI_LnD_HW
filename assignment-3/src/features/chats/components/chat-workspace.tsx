@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { savedTitleLength } from "@/lib/cut-text";
+import { withoutMarkdown } from "@/lib/without-markdown";
 import { fetchConversations, fetchMessages, sendPrompt } from "../chat-api";
 import { chatReducer, emptyChatState } from "../chat-state";
 import { ChatComposer } from "./chat-composer";
@@ -202,7 +203,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
 
       <ul aria-live="polite" className="sr-only">
         {state.notices.map((notice, index) => (
-          <li key={index}>{notice}</li>
+          <li key={index}>{withoutMarkdown(notice)}</li>
         ))}
       </ul>
     </div>

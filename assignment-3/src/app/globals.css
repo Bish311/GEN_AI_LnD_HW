@@ -64,23 +64,23 @@
 /* Blackboard green, chalk white, and one yellow chalk for the main action, focus and current page. */
 :root {
   color-scheme: dark;
-  --background: #1c2422;
+  --background: #1f2b27;
   --foreground: #ebede6;
-  --card: #252e2b;
+  --card: #293733;
   --card-foreground: #ebede6;
-  --popover: #252e2b;
+  --popover: #293733;
   --popover-foreground: #ebede6;
   --primary: #e6d391;
-  --primary-foreground: #1c2422;
-  --secondary: #2f3a36;
+  --primary-foreground: #1f2b27;
+  --secondary: #33433e;
   --secondary-foreground: #ebede6;
-  --muted: #2f3a36;
+  --muted: #33433e;
   --muted-foreground: #aab5ad;
-  --accent: #2f3a36;
+  --accent: #33433e;
   --accent-foreground: #ebede6;
   --destructive: #f2a493;
-  --border: #394641;
-  --input: #7f8d86;
+  --border: #3f4f49;
+  --input: #87968e;
   --ring: #e6d391;
   --radius: 4px;
 }

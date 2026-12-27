@@ -9,8 +9,8 @@ const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"] })
 // Only for text the model wrote, so the typeface says who is speaking.
 const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
 
-// Only for code, so it is not fetched until something uses it.
-const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: "400", preload: false });
+// Only for code.
+const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = { title: "Coding tutor" };
 
