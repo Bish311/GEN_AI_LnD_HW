@@ -11,12 +11,12 @@ function Message({ role, content }: StoredMessage) {
   );
 }
 
-export function ChatTranscript({ chat }: { chat: Chat }) {
+export function ChatTranscript({ chat, messages }: { chat: Chat; messages: StoredMessage[] }) {
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
-  }, [chat.id, chat.messages.length, chat.pendingPrompt]);
+  }, [chat.id, messages.length, chat.pendingPrompt]);
 
   return (
     <div
@@ -26,11 +26,11 @@ export function ChatTranscript({ chat }: { chat: Chat }) {
       tabIndex={0}
       className="max-h-[50dvh] overflow-y-auto p-4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
-      {chat.messages.length === 0 && chat.pendingPrompt === null && (
+      {messages.length === 0 && chat.pendingPrompt === null && (
         <p className="text-muted-foreground">No messages yet.</p>
       )}
       <ol className="flex flex-col gap-4">
-        {chat.messages.map((message, index) => (
+        {messages.map((message, index) => (
           <Message key={index} {...message} />
         ))}
         {chat.pendingPrompt !== null && <Message role="user" content={chat.pendingPrompt} />}

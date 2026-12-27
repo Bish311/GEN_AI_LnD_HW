@@ -4,10 +4,13 @@ import { cutText } from "@/lib/cut-text";
 export type Chat = {
   id: string;
   title: string;
-  messages: StoredMessage[];
+  // null: saved on the server and not opened yet.
+  messages: StoredMessage[] | null;
   draft: string;
   pendingPrompt: string | null;
   error: string | null;
+  saved: boolean;
+  loadError: string | null;
 };
 
 export type ChatState = {
@@ -24,27 +27,51 @@ export type ChatAction =
   | { type: "sent"; id: string }
   | { type: "drafted"; id: string; draft: string }
   | { type: "answered"; id: string; response: string }
-  | { type: "failed"; id: string; error: string };
+  | { type: "failed"; id: string; error: string }
+  | { type: "listed"; conversations: { id: string; title: string }[] }
+  | { type: "opening"; id: string }
+  | { type: "opened"; id: string; messages: StoredMessage[] }
+  | { type: "openFailed"; id: string; error: string };
 
 export const emptyChatState: ChatState = { activeId: null, order: [], chats: {}, notices: [] };
 
-function updateChat(chat: Chat, action: Exclude<ChatAction, { type: "created" | "selected" }>): Chat {
+function blankChat(id: string): Chat {
+  return {
+    id,
+    title: "New chat",
+    messages: [],
+    draft: "",
+    pendingPrompt: null,
+    error: null,
+    saved: false,
+    loadError: null,
+  };
+}
+
+function updateChat(chat: Chat, action: Exclude<ChatAction, { type: "created" | "selected" | "listed" }>): Chat {
+  if (action.type === "opening") return { ...chat, loadError: null };
+  if (action.type === "opened" || action.type === "openFailed") {
+    // A late answer to an earlier load must not replace newer messages.
+    if (chat.messages !== null) return chat;
+    if (action.type === "openFailed") return { ...chat, loadError: action.error };
+    return { ...chat, messages: action.messages, loadError: null };
+  }
   if (action.type === "drafted") return { ...chat, draft: action.draft };
   if (action.type === "sent") {
     const prompt = chat.draft.trim();
-    if (!prompt || chat.pendingPrompt !== null) return chat;
-    const title = chat.messages.length === 0 ? cutText(prompt, 40) : chat.title;
+    if (!prompt || chat.pendingPrompt !== null || chat.messages === null) return chat;
+    const title = !chat.saved && chat.messages.length === 0 ? cutText(prompt, 40) : chat.title;
     return { ...chat, title, draft: "", pendingPrompt: prompt, error: null };
   }
   const prompt = chat.pendingPrompt;
-  if (prompt === null) return chat;
+  if (prompt === null || chat.messages === null) return chat;
   if (action.type === "answered") {
     const messages: Chat["messages"] = [
       ...chat.messages,
       { role: "user", content: prompt },
       { role: "assistant", content: action.response },
     ];
-    return { ...chat, messages, pendingPrompt: null };
+    return { ...chat, messages, pendingPrompt: null, saved: true };
   }
   if (chat.draft.trim()) {
     return { ...chat, pendingPrompt: null, error: `${action.error}\nNot sent: ${prompt}` };
@@ -62,16 +89,22 @@ function addNotice(notices: string[], chat: Chat, action: ChatAction, onScreen: 
   return notices;
 }
 
+// Merged, so chats already on screen keep their state.
+function addSaved(state: ChatState, conversations: { id: string; title: string }[]): ChatState {
+  const order = [...state.order];
+  const chats = { ...state.chats };
+  for (const { id, title } of conversations) {
+    if (Object.hasOwn(chats, id)) continue;
+    order.push(id);
+    chats[id] = { ...blankChat(id), title, messages: null, saved: true };
+  }
+  return { ...state, order, chats };
+}
+
 export function chatReducer(state: ChatState, action: ChatAction): ChatState {
+  if (action.type === "listed") return addSaved(state, action.conversations);
   if (action.type === "created") {
-    const chat: Chat = {
-      id: action.id,
-      title: "New chat",
-      messages: [],
-      draft: "",
-      pendingPrompt: null,
-      error: null,
-    };
+    const chat = blankChat(action.id);
     return {
       ...state,
       activeId: chat.id,

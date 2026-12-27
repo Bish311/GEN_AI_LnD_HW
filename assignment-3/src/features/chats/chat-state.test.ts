@@ -26,6 +26,8 @@ describe("chatReducer", () => {
       draft: "",
       pendingPrompt: null,
       error: null,
+      saved: false,
+      loadError: null,
     });
   });
 
@@ -115,6 +117,9 @@ describe("chatReducer", () => {
       { type: "sent", id: "x" },
       { type: "answered", id: "x", response: "reply" },
       { type: "failed", id: "x", error: "No reply." },
+      { type: "opening", id: "x" },
+      { type: "opened", id: "x", messages: [] },
+      { type: "openFailed", id: "x", error: "No messages." },
     ];
 
     for (const action of actions) expect(chatReducer(state, action)).toBe(state);
@@ -213,5 +218,100 @@ describe("chatReducer", () => {
     );
 
     expect(next.notices).toEqual([]);
+  });
+});
+
+describe("chatReducer with saved chats", () => {
+  const conversations = [
+    { id: "s1", title: "Newest saved" },
+    { id: "s2", title: "Older saved" },
+  ];
+  const listed: ChatAction = { type: "listed", conversations };
+  const messages = [
+    { role: "user" as const, content: "old question" },
+    { role: "assistant" as const, content: "old answer" },
+  ];
+  const sendIn = (id: string, draft: string): ChatAction[] => [
+    { type: "drafted", id, draft },
+    { type: "sent", id },
+  ];
+
+  it("lists saved chats unopened and unselected, in server order", () => {
+    const state = run([listed]);
+
+    expect(state.activeId).toBeNull();
+    expect(state.order).toEqual(["s1", "s2"]);
+    expect(state.chats.s1).toMatchObject({ title: "Newest saved", messages: null, saved: true });
+  });
+
+  it("merges the list with chats that already exist, without duplicates", () => {
+    const before = run(sendInA);
+    const state = run([{ type: "listed", conversations: [{ id: "a", title: "From server" }] }, listed, listed], before);
+
+    expect(state.activeId).toBe("a");
+    expect(state.order).toEqual(["a", "s1", "s2"]);
+    expect(state.chats.a).toBe(before.chats.a);
+  });
+
+  it("lists a saved chat whose ID is also an object property name", () => {
+    const state = run([{ type: "listed", conversations: [{ id: "constructor", title: "Saved" }] }]);
+
+    expect(state.order).toEqual(["constructor"]);
+  });
+
+  it("cannot send in a saved chat before it is opened", () => {
+    const state = run([listed, { type: "drafted", id: "s1", draft: "hello" }]);
+
+    expect(chatReducer(state, { type: "sent", id: "s1" })).toBe(state);
+  });
+
+  it("opens one chat with its messages and leaves the selected one alone", () => {
+    const state = run([
+      listed,
+      { type: "selected", id: "s1" },
+      { type: "selected", id: "s2" },
+      { type: "opened", id: "s1", messages },
+    ]);
+
+    expect(state.activeId).toBe("s2");
+    expect(state.chats.s1.messages).toEqual(messages);
+    expect(state.chats.s2.messages).toBeNull();
+  });
+
+  it.each([
+    ["with messages", messages],
+    ["left empty by a failed write", []],
+  ])("keeps the saved title when a chat %s is continued", (_case, loaded) => {
+    const state = run([listed, { type: "opened", id: "s1", messages: loaded }, ...sendIn("s1", "new question")]);
+
+    expect(state.chats.s1.title).toBe("Newest saved");
+    expect(state.chats.s1.pendingPrompt).toBe("new question");
+  });
+
+  it("ignores a load that finishes after the chat is already open", () => {
+    const state = run([
+      listed,
+      { type: "opened", id: "s1", messages },
+      ...sendIn("s1", "new question"),
+      { type: "answered", id: "s1", response: "new answer" },
+    ]);
+
+    expect(chatReducer(state, { type: "opened", id: "s1", messages })).toBe(state);
+    expect(chatReducer(state, { type: "openFailed", id: "s1", error: "No messages." })).toBe(state);
+  });
+
+  it("keeps a load failure apart from a send failure, and clears it on the next try", () => {
+    const failed = run([listed, { type: "openFailed", id: "s1", error: "No messages." }]);
+
+    expect(failed.chats.s1).toMatchObject({ loadError: "No messages.", error: null, messages: null });
+    expect(run([{ type: "opening", id: "s1" }], failed).chats.s1.loadError).toBeNull();
+  });
+
+  it("marks a new chat saved only after its first reply", () => {
+    const failed = run([...sendInA, { type: "failed", id: "a", error: "No reply." }]);
+    const answered = run([{ type: "sent", id: "a" }, { type: "answered", id: "a", response: "ok" }], failed);
+
+    expect(failed.chats.a.saved).toBe(false);
+    expect(answered.chats.a.saved).toBe(true);
   });
 });

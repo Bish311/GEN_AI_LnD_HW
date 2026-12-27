@@ -49,6 +49,21 @@ Messages are in the order they were written: by `createdAt`, then by `_id` when 
 
 The two `GET` routes never call the model.
 
+## The screen
+
+`/history` ("Saved history" in the navigation) is the chat screen from [the multi-chat tutor](../02-multi-chat/README.md), backed by the database.
+
+- The saved chats load when the page opens. A chat's messages load when you first select it, and sending waits until they have.
+- A failed list load or message load shows an error with Retry where it happened.
+- A new chat appears in the list at once, marked "Not saved". It is saved after its first successful reply.
+- A reopened chat keeps its saved title. A chat left empty by a failed write opens empty and can be continued.
+- The list is ordered by latest activity when the page loads. It does not reorder while the page is open.
+- Unsent text is not saved.
+
+The page shows that the chats are stored locally and that a conversation ID is not a login. `/chats` still uses the Map route and forgets its chats on refresh.
+
+`src/features/chats/chat-state.test.ts` covers the state rules. Refresh, slow and failed loads, switching during a load and keyboard use were checked in a browser with intercepted responses, so no model or database was called.
+
 ## From records to model messages
 
 On each `POST` the server, in this order:
@@ -83,7 +98,7 @@ From `assignment-3/`:
 2. `docker compose up -d` starts MongoDB on `127.0.0.1:27018`.
 3. Copy `.env.example` to `.env.local`, set `OPENROUTER_API_KEY`, and check that `MONGODB_URI` points at that database.
 4. `npm run dev`, which serves port 3020.
-5. Send the requests in [requests.http](requests.http). Each valid `POST` is a real model call.
+5. Open `http://localhost:3020/history`, or send the requests in [requests.http](requests.http). Each message or valid `POST` is a real model call.
 
 Use synthetic data only. `npm test` uses a fake model and an in-memory MongoDB, so it needs no key and no Docker.
 
