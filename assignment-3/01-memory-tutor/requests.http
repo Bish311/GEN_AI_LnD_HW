@@ -1,0 +1,98 @@
+# Start the server with `npm run dev`. Each chat request below is a real model call.
+@base = http://localhost:3020/api/tutor
+
+### Stateless: state a language
+POST {{base}}/stateless
+Content-Type: application/json
+
+{ "conversationId": "demo-a", "prompt": "My preferred language is JavaScript." }
+
+### Stateless: the follow-up has no history
+POST {{base}}/stateless
+Content-Type: application/json
+
+{ "conversationId": "demo-a", "prompt": "Which language do I prefer?" }
+
+### Shared array: chat A states a language
+POST {{base}}/shared-array
+Content-Type: application/json
+
+{ "conversationId": "demo-a", "prompt": "My preferred language is JavaScript." }
+
+### Shared array: chat B receives chat A's turn
+POST {{base}}/shared-array
+Content-Type: application/json
+
+{ "conversationId": "demo-b", "prompt": "Which language do I prefer?" }
+
+### Map: chat A states a language
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-a", "prompt": "My preferred language is JavaScript." }
+
+### Map: chat B states a language
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-b", "prompt": "My preferred language is Python." }
+
+### Chat A recalls JavaScript
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-a", "prompt": "Which language do I prefer?" }
+
+### Chat B recalls Python
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-b", "prompt": "Which language do I prefer?" }
+
+### Chat A asks for an example
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-a", "prompt": "I am a beginner learning closures. Explain with a small example." }
+
+### Chat A: the follow-up uses the previous reply
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-a", "prompt": "Simplify the previous example." }
+
+### Clear chat A (204)
+DELETE {{base}}/conversations/chat-a
+
+### Chat A starts with empty history
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-a", "prompt": "Which language do I prefer?" }
+
+### Chat B is unaffected
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-b", "prompt": "Which language do I prefer?" }
+
+### Restart: stop the server, start it again, then send this. The history is gone.
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-b", "prompt": "Which language do I prefer?" }
+
+### Missing ID (400)
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "prompt": "Hello" }
+
+### Empty prompt (400)
+POST {{base}}/chat
+Content-Type: application/json
+
+{ "conversationId": "chat-a", "prompt": "" }
+
+### Invalid ID on delete (400)
+DELETE {{base}}/conversations/a%20b

@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
+import type { ReactNode } from "react";
+import { AppHeader } from "@/components/app-header";
+import "./globals.css";
+
+const hanken = Hanken_Grotesk({ variable: "--font-hanken", subsets: ["latin"], style: ["normal", "italic"] });
+
+// Only for code.
+const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"], weight: "400" });
+
+export const metadata: Metadata = { title: "Coding tutor" };
+
+const navItems = [
+  { href: "/chats", label: "Chats" },
+  { href: "/history", label: "Saved history" },
+];
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${hanken.variable} ${plexMono.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col fit:h-dvh">
+        <AppHeader title="Coding tutor" items={navItems} />
+        <main className="flex min-h-0 flex-1 flex-col">{children}</main>
+      </body>
+    </html>
+  );
+}

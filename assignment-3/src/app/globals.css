@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* The only theme is light: nothing sets .dark, so the components' dark: styles never apply. */
+@custom-variant dark (&:is(.dark *));
+
+/* Windows tall enough to hold the whole app; shorter ones scroll the page instead. */
+@custom-variant fit {
+  @media (min-height: 52rem), (min-width: 48rem) and (min-height: 34rem) {
+    @slot;
+  }
+}
+
+/* Windows that scroll the page but have room to keep the message box pinned. Pinned inside `fit`, it could cover the transcript. */
+@custom-variant pin {
+  @media (34rem <= height < 52rem) and (width < 48rem) {
+    @slot;
+  }
+}
+
+/* Every band beside the transcript reserves its scrollbar space too, so the columns line up. */
+@utility reading-band {
+  overflow-y: auto;
+  @media (min-width: 48rem) {
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+@utility reading-column {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 44rem;
+  padding-inline: 0.75rem;
+  @media (min-width: 48rem) {
+    padding-inline: 1rem;
+  }
+}
+
+@utility panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-hanken);
+  --font-mono: var(--font-plex-mono);
+  --color-own-message: var(--own-message);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+/* Pale sage page, near-white panels, and brown for the main action, focus and current page. */
+:root {
+  color-scheme: light;
+  --background: #e3eadd;
+  --foreground: #2c3028;
+  --card: #fbfcf8;
+  --card-foreground: #2c3028;
+  --popover: #fbfcf8;
+  --popover-foreground: #2c3028;
+  --primary: #7b5534;
+  --primary-foreground: #fdfaf4;
+  --secondary: #e9efe4;
+  --secondary-foreground: #2c3028;
+  --muted: #e9efe4;
+  --muted-foreground: #5a6353;
+  --accent: #e9efe4;
+  --accent-foreground: #2c3028;
+  --destructive: #a1341f;
+  --border: #c9d4c2;
+  --input: #77846f;
+  --ring: #7b5534;
+  --own-message: #f3ece2;
+  --radius: 6px;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}
