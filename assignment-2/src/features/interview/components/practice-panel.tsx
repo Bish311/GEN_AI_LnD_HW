@@ -22,13 +22,15 @@ export function PracticePanel(props: PracticePanelProps) {
   const generation = useRequest(onGeneration);
   const evaluation = useRequest(onReview);
   const id = useId();
+  const reviewButton = useRef<HTMLButtonElement>(null);
   const evaluationStatus = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     // The status line sits under the button, which may be at the window's bottom edge.
-    const line = evaluationStatus.current;
-    if (review && line && line.getBoundingClientRect().bottom > window.innerHeight) {
-      line.scrollIntoView({ block: "nearest" });
+    // With the button out of view, the user has moved elsewhere and the page must not jump.
+    const button = reviewButton.current?.getBoundingClientRect();
+    if (review && button && button.top >= 0 && button.bottom <= window.innerHeight) {
+      evaluationStatus.current?.scrollIntoView({ block: "nearest" });
     }
   }, [review]);
 
@@ -129,6 +131,7 @@ export function PracticePanel(props: PracticePanelProps) {
             </p>
           </div>
           <Button
+            ref={reviewButton}
             type="submit"
             variant={questions ? "default" : "outline"}
             className="h-10 self-start px-4"

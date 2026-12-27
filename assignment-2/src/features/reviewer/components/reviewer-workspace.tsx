@@ -44,11 +44,12 @@ export function ReviewerWorkspace() {
   useEffect(() => {
     if (needsRubric) newRubric.current?.setAttribute("open", "");
     if (needsSubmission) {
+      const status = newRubric.current?.open && newRubric.current.querySelector('[role="status"]');
+      // Open with nothing saved yet: the user is typing a rubric, which must stay in view.
+      if (status && !status.textContent) return;
       newSubmission.current?.setAttribute("open", "");
       // The form that opens above would push the new rubric's message off the screen.
-      if (newRubric.current?.open) {
-        newRubric.current.querySelector('[role="status"]')?.scrollIntoView({ block: "nearest" });
-      }
+      if (status) status.scrollIntoView({ block: "nearest" });
     }
   }, [needsRubric, needsSubmission]);
 
