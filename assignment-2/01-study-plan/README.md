@@ -69,6 +69,24 @@ The model is asked, but not forced, to: write plain text day by day, include pra
 give a time per activity, stay within the daily budget and match the proficiency. A prompt cannot
 guarantee any of these, so read the times in a draft before confirming it.
 
-## Screenshots
+## Server check
 
-Screenshots are added after the run against the live model.
+Run over HTTP against a production build (`next start`) and a throwaway in-memory MongoDB, with the
+model stubbed: canned text, no live call. These results show what the code does, not what a model
+writes.
+
+| Check | Result |
+| --- | --- |
+| Seed run twice on an empty database | One React goal both times |
+| Preview, then regenerate | 200, 5 days and 7.5 hours; no plan stored |
+| Confirm the preview | 201 with `source: "ai"`; one plan stored |
+| Goal edited after the preview | 409; no second plan |
+| Deadline today | 200, a one-day window |
+| Past deadline, more than 30 days, invalid ID, bad JSON, missing fields, blank plan | 400; no model call |
+| Unknown goal | 404; no model call |
+| Stubbed provider error, empty reply, cut-off reply, reply too long | 502; nothing stored |
+| Database stopped | JSON 500 in about 5 seconds; works again once the database is back |
+| App restarted | Goals and plans unchanged |
+| `requests.http`, all requests in order | 15 of 15 returned the expected status |
+
+The [week README](../README.md#server-check) has the shared notes.

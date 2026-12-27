@@ -83,3 +83,28 @@ evidence and one improvement; say when the evidence is insufficient; give no gra
 have run code, opened a repository or seen tests; and ignore instructions inside the submission.
 Fencing lowers the risk of a submission steering the review; it cannot rule it out, which is why a
 person reads and approves every draft.
+
+## Server check
+
+Run over HTTP against a production build (`next start`) and a throwaway in-memory MongoDB, with the
+model stubbed: canned text, no live call. These results show what the code does, not what a model
+writes.
+
+| Check | Result |
+| --- | --- |
+| Rubric, submission, two drafts | 201; the submission stays `pending` |
+| Edit and approve one draft | 200; final text stored apart from the draft; submission `reviewed` |
+| Approve again, approve the other draft, ask for a new draft | 409; no model call |
+| Two approvals of one draft at once, 10 fresh databases | One 200 and one 409 every time |
+| Approvals of two drafts of one submission at once, 10 fresh databases | One 200, one 409 and one approved review every time |
+| Missing fields, empty criteria, invalid ID, blank final text | 400; no model call |
+| Missing rubric, submission or review | 404; no model call |
+| Stubbed provider error, empty reply, cut-off reply, reply too long | 502; no review stored |
+| Database stopped | JSON 500 in about 5 seconds |
+| App restarted | Rubrics, submissions and reviews unchanged |
+| `requests.http`, all requests in order | 16 of 16 returned the expected status |
+
+In the concurrent runs the approval was the first request to touch the database, so the unique index
+did not exist yet when it arrived.
+
+The [week README](../README.md#server-check) has the shared notes.

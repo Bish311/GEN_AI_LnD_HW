@@ -77,6 +77,22 @@ A chatbot with conversation memory sends earlier messages back to the model on e
 reply can depend on them. That costs more on each turn and needs a limit on how much is sent. This
 workspace does neither.
 
-## Screenshots
+## Server check
 
-Screenshots are added after the run against the live model.
+Run over HTTP against a production build (`next start`) and a throwaway in-memory MongoDB, with the
+model stubbed: canned text, no live call. These results show what the code does, not what a model
+writes.
+
+| Check | Result |
+| --- | --- |
+| Seed run twice on an empty database | Two profiles both times |
+| Generate five questions | 201; one practice set stored |
+| Three answers reviewed across two profiles | Each profile's history holds only its own, newest first |
+| Count 0, 11 or `"5"`, blank answer, invalid ID | 400; no model call |
+| Unknown profile (generate, review, history) | 404; no model call |
+| Stubbed provider error, empty reply, cut-off reply, reply too long | 502; nothing stored |
+| Database stopped | JSON 500 in about 5 seconds |
+| App restarted | Profiles and history unchanged |
+| `requests.http`, all requests in order | 15 of 15 returned the expected status |
+
+The [week README](../README.md#server-check) has the shared notes.
