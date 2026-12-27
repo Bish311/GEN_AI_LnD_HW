@@ -6,7 +6,7 @@ export function SavedPlans({ plans, loaded }: { plans: SavedPlan[]; loaded: bool
   if (!loaded && plans.length === 0) return null;
 
   return (
-    <section aria-labelledby="saved-heading" className="border-t pt-8">
+    <section aria-labelledby="saved-heading" className="panel p-4 md:p-5">
       <h2 id="saved-heading" className="text-lg font-semibold">
         Saved plans
       </h2>

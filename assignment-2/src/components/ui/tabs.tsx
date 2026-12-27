@@ -16,7 +16,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "-mb-px min-h-11 border-b-2 border-transparent text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-2 data-active:border-foreground data-active:text-foreground forced-colors:not-data-active:border-[Canvas]",
+        "-mb-px min-h-11 border-b-2 border-transparent text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:-outline-offset-2 data-active:border-primary data-active:text-foreground forced-colors:not-data-active:border-[Canvas]",
         className
       )}
       {...props}

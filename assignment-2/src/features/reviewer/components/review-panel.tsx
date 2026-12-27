@@ -144,7 +144,8 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
   }
 
   return (
-    <section aria-labelledby={`review-${id}`}>
+    <section aria-labelledby={`review-${id}`} className="flex flex-col gap-4">
+      <div className="panel p-4 md:p-5">
       <h2 ref={heading} tabIndex={-1} id={`review-${id}`} className="rounded-md text-lg font-semibold">
         Review of {submission.projectName}
       </h2>
@@ -160,15 +161,16 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
           tabIndex={0}
           role="group"
           aria-label="Code excerpt"
-          className="mt-1 max-h-64 overflow-auto bg-card p-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
+          className="mt-1 max-h-96 overflow-auto rounded-md bg-muted p-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
         >
           {submission.codeExcerpt}
         </pre>
       ) : (
         <p className="mt-1 text-sm text-muted-foreground">No code was supplied.</p>
       )}
+      </div>
 
-      <div className="mt-8 flex flex-col gap-5 border-t pt-8">
+      <div className="panel p-4 md:p-5 flex flex-col gap-5">
         <LoadStatus
           loading={!reviews && !loadError}
           loadingText="Loading reviews…"
@@ -233,7 +235,7 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
                 choose(editing._id);
               }}
               maxLength={20_000}
-              className="max-h-[32rem] min-h-48 leading-7"
+              className="min-h-48 leading-7"
               readOnly={approval.busy}
               required
             />

@@ -10,8 +10,9 @@ export function AppHeader({ title, items }: AppHeaderProps) {
   const pathname = usePathname();
 
   return (
-    <header className="flex shrink-0 flex-wrap items-stretch gap-x-2 border-b px-3 sm:gap-x-5 sm:px-4 md:gap-x-8">
-      <p className="self-center py-2 text-sm font-semibold sm:text-base">{title}</p>
+    <header className="shrink-0 border-b bg-card">
+      <div className="mx-auto flex w-full max-w-[70rem] flex-wrap items-stretch gap-x-2 px-3 sm:gap-x-5 sm:px-4 md:gap-x-8">
+      <p className="self-center py-2 text-sm font-semibold text-primary sm:text-base">{title}</p>
       <nav aria-label="Main">
         <ul className="flex h-full flex-wrap gap-x-0.5 sm:gap-x-2">
           {items.map((item) => (
@@ -33,6 +34,7 @@ export function AppHeader({ title, items }: AppHeaderProps) {
           ))}
         </ul>
       </nav>
+      </div>
     </header>
   );
 }

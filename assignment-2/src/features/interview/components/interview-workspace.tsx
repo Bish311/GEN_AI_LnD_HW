@@ -103,7 +103,7 @@ export function InterviewWorkspace() {
   );
 
   const side = (
-    <div className="flex flex-col gap-6">
+    <div className="panel p-4 md:p-5 flex flex-col gap-6">
       {profile && (
         <div className="flex flex-col gap-3">
           <Label htmlFor="profile-picker" className="text-base font-semibold">
@@ -146,7 +146,7 @@ export function InterviewWorkspace() {
         error={loadError}
         onRetry={retry}
       />
-      <Tabs value={tab} onValueChange={changeTab}>
+      <Tabs value={tab} onValueChange={changeTab} className="panel p-4 md:p-5">
         <TabsList>
           <TabsTrigger value="practice">Practice</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>

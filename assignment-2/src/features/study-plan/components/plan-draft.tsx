@@ -22,7 +22,7 @@ export function PlanDraft(props: PlanDraftProps) {
     : loaded && "Save a goal to preview its plan.";
 
   return (
-    <section aria-labelledby="draft-heading">
+    <section aria-labelledby="draft-heading" className="panel p-4 md:p-5">
       <h2 ref={headingRef} tabIndex={-1} id="draft-heading" className="rounded-md text-lg font-semibold">
         {preview ? "Draft, not saved" : "Plan preview"}
       </h2>

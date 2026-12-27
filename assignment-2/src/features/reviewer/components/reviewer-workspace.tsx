@@ -118,13 +118,13 @@ export function ReviewerWorkspace() {
   }
 
   const side = (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="list-heading" className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="list-heading" className="panel p-4 md:p-5 flex flex-col gap-2">
         <h2 id="list-heading" className="font-semibold">
           Submissions
         </h2>
         {ready && submissions.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
-        <ul className="-mx-3 flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:overflow-visible">
+        <ul className="-mx-2 flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:overflow-visible">
           {submissions.map((item) => (
             <li key={item._id}>
               <button
@@ -170,7 +170,7 @@ export function ReviewerWorkspace() {
         </details>
       </section>
 
-      <section aria-labelledby="rubric-heading" className="flex flex-col gap-2">
+      <section aria-labelledby="rubric-heading" className="panel p-4 md:p-5 flex flex-col gap-2">
         <h2 id="rubric-heading" className="font-semibold">
           Rubric
         </h2>

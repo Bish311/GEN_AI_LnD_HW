@@ -139,7 +139,7 @@ export function StudyPlanWorkspace() {
   }
 
   const side = (
-    <section aria-labelledby="goal-heading" className="flex flex-col gap-3">
+    <section aria-labelledby="goal-heading" className="panel p-4 md:p-5 flex flex-col gap-3">
       <h2 id="goal-heading" className="font-semibold">
         Goal
       </h2>
