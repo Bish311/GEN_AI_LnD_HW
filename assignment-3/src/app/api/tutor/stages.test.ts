@@ -46,6 +46,7 @@ describe.each([
     ["an ID with a space", { conversationId: "a b", prompt: "hi" }],
     ["an ID with outer spaces", { conversationId: " chat-1 ", prompt: "hi" }],
     ["a 101 character ID", { conversationId: "a".repeat(101), prompt: "hi" }],
+    ["an ID with a trailing newline", { conversationId: "chat-1\n", prompt: "hi" }],
     ["a blank prompt", { conversationId: "chat-1", prompt: "   " }],
     ["a 4,001 character prompt", { conversationId: "chat-1", prompt: "x".repeat(4001) }],
   ])("rejects %s without calling the model", async (_case, body) => {
@@ -71,7 +72,11 @@ describe("shared array stage", () => {
     await sharedArray(request({ conversationId: "chat-a", prompt: "I prefer JavaScript" }));
     await sharedArray(request({ conversationId: "chat-b", prompt: "Which language?" }));
 
-    expect(sent(1).slice(1)).toEqual(["I prefer JavaScript", "reply", "Which language?"]);
+    expect(model.mock.calls[1][0].slice(1)).toEqual([
+      { role: "user", content: "I prefer JavaScript" },
+      { role: "assistant", content: "reply" },
+      { role: "user", content: "Which language?" },
+    ]);
   });
 
   it("stores nothing when the model fails", async () => {
