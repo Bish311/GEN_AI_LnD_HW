@@ -10,7 +10,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { messageOf, RequestStatus, useRequest } from "@/components/request-status";
+import { LoadStatus, messageOf, RequestStatus, useRequest } from "@/components/request-status";
+import { SplitPage, summaryStyle } from "@/components/split-page";
 import { ApiError, requestJson } from "@/lib/api-client";
 import { formatDay } from "@/lib/format";
 import { mergeById } from "@/lib/merge-by-id";
@@ -136,81 +137,84 @@ export function StudyPlanWorkspace() {
     });
   }
 
-  return (
-    <div className="mt-4 flex flex-col gap-4">
-      <RequestStatus
-        message={loading ? "Loading goals and plans…" : loadError ? "" : "Goals and plans loaded."}
-        error={loadError}
-      />
-      {loadError && (
-        <Button variant="outline" className="self-start" onClick={retry}>
-          Try again
+  const side = (
+    <section aria-labelledby="goal-heading" className="flex flex-col gap-3">
+      <h2 id="goal-heading" className="font-semibold">
+        Goal
+      </h2>
+      {goals.length > 0 && (
+        <>
+          <Label htmlFor="goal-picker" className="sr-only">
+            Saved goals
+          </Label>
+          <Select value={goal?._id ?? null} onValueChange={(id) => chooseGoal(id ?? "")} disabled={busy}>
+            <SelectTrigger id="goal-picker">
+              <SelectValue>{() => (goal ? goalName(goal) : "New goal")}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {goals.map((item) => (
+                <SelectItem key={item._id} value={item._id}>
+                  {goalName(item)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </>
+      )}
+      {goal && (
+        <div className="text-sm wrap-anywhere text-muted-foreground">
+          <p>Topics: {goal.topics.join(", ")}</p>
+          <p>
+            {goal.hoursPerDay} {goal.hoursPerDay === 1 ? "hour" : "hours"} a day, {goal.proficiency}
+          </p>
+        </div>
+      )}
+      {goals.length > 0 && (
+        <Button
+          variant="outline"
+          className="h-10 self-start px-4"
+          disabled={busy || !goal}
+          focusableWhenDisabled
+          onClick={() => chooseGoal("")}
+        >
+          New goal
         </Button>
       )}
-
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <section aria-labelledby="goal-heading" className="rounded-md border bg-card p-4">
-          <h2 id="goal-heading" className="text-lg font-semibold">
-            Goal
-          </h2>
-          {goals.length > 0 && (
-            <div className="mt-3 flex flex-col gap-2">
-              <Label htmlFor="goal-picker">Saved goals</Label>
-              <Select
-                value={goal?._id ?? null}
-                onValueChange={(id) => chooseGoal(id ?? "")}
-                disabled={busy}
-              >
-                <SelectTrigger id="goal-picker" className="w-full">
-                  <SelectValue>{() => (goal ? goalName(goal) : "New goal")}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {goals.map((item) => (
-                    <SelectItem key={item._id} value={item._id}>
-                      {goalName(item)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                className="self-start"
-                disabled={busy || !goal}
-                focusableWhenDisabled
-                onClick={() => chooseGoal("")}
-              >
-                New goal
-              </Button>
-            </div>
-          )}
-          <GoalForm
-            key={goal ? `${goal._id} ${goal.updatedAt}` : "new"}
-            goal={goal}
-            busy={busy}
-            onSave={saveGoal}
-          />
-          {/* Outside the form, which remounts after a save and would swallow the announcement. */}
-          <div
-            ref={goalStatus}
-            tabIndex={-1}
-            className="mt-2 flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <RequestStatus {...statusFor("goal")} />
-          </div>
-        </section>
-
-        <PlanDraft
-          preview={preview}
-          hasGoal={goal !== undefined}
+      <details open={!loading && !goal}>
+        <summary className={summaryStyle}>{goal ? "Edit goal" : "Goal details"}</summary>
+        <GoalForm
+          key={goal ? `${goal._id} ${goal.updatedAt}` : "new"}
+          goal={goal}
           busy={busy}
-          status={statusFor("draft")}
-          headingRef={draftHeading}
-          onPreview={requestPreview}
-          onConfirm={confirmPreview}
+          onSave={saveGoal}
         />
+      </details>
+      {/* Outside the form, which remounts after a save and would swallow the announcement. */}
+      <div ref={goalStatus} tabIndex={-1} className="flex flex-col gap-2 rounded-md">
+        <RequestStatus {...statusFor("goal")} />
       </div>
+    </section>
+  );
 
+  return (
+    <SplitPage headingId="study-plan-heading" title="Study plan" side={side}>
+      <LoadStatus
+        loading={loading}
+        loadingText="Loading goals and plans…"
+        loadedText="Goals and plans loaded."
+        error={loadError}
+        onRetry={retry}
+      />
+      <PlanDraft
+        preview={preview}
+        hasGoal={goal !== undefined}
+        busy={busy}
+        status={statusFor("draft")}
+        headingRef={draftHeading}
+        onPreview={requestPreview}
+        onConfirm={confirmPreview}
+      />
       <SavedPlans plans={plans} loaded={!loading && !loadError} />
-    </div>
+    </SplitPage>
   );
 }

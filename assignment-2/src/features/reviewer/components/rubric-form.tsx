@@ -7,9 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/api-client";
 import type { Criterion, Rubric } from "../types";
 
-type RubricFormProps = { loading: boolean; onSaved: (rubric: Rubric) => void };
+type RubricFormProps = { loading: boolean; first: boolean; onSaved: (rubric: Rubric) => void };
 
-export function RubricForm({ loading, onSaved }: RubricFormProps) {
+export function RubricForm({ loading, first, onSaved }: RubricFormProps) {
   const [rows, setRows] = useState([0]);
   const nextRow = useRef(1);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -44,7 +44,7 @@ export function RubricForm({ loading, onSaved }: RubricFormProps) {
 
   // Read-only, not disabled, while saving: the form resets afterwards and focus must not drop.
   return (
-    <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-4 pt-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="rubric-title">Rubric title</Label>
         <Input id="rubric-title" name="title" maxLength={120} readOnly={busy} required />
@@ -84,7 +84,7 @@ export function RubricForm({ loading, onSaved }: RubricFormProps) {
             <Button
               type="button"
               variant="outline"
-              className="self-start"
+              className="h-10 self-start px-4"
               disabled={busy}
               focusableWhenDisabled
               onClick={() => removeRow(row)}
@@ -97,6 +97,7 @@ export function RubricForm({ loading, onSaved }: RubricFormProps) {
       <div className="flex flex-wrap gap-2">
         <Button
           ref={addButton}
+          className="h-10 px-4"
           type="button"
           variant="outline"
           disabled={busy || rows.length === 10}
@@ -105,7 +106,13 @@ export function RubricForm({ loading, onSaved }: RubricFormProps) {
         >
           Add criterion
         </Button>
-        <Button type="submit" variant="outline" disabled={busy || loading} focusableWhenDisabled>
+        <Button
+          type="submit"
+          variant={first ? "default" : "outline"}
+          className="h-10 px-4"
+          disabled={busy || loading}
+          focusableWhenDisabled
+        >
           Save rubric
         </Button>
       </div>

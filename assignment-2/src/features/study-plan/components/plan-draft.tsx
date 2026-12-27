@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
+import { ModelText } from "@/components/model-text";
 import { RequestStatus } from "@/components/request-status";
 import type { PlanPreview } from "../types";
 
@@ -20,36 +21,32 @@ export function PlanDraft(props: PlanDraftProps) {
     : "Save a goal to preview its plan.";
 
   return (
-    <section aria-labelledby="draft-heading" className="rounded-md border bg-card p-4 md:p-6">
-      <h2
-        ref={headingRef}
-        tabIndex={-1}
-        id="draft-heading"
-        className="rounded-md text-lg font-semibold focus-visible:outline-2 focus-visible:outline-ring"
-      >
+    <section aria-labelledby="draft-heading">
+      <h2 ref={headingRef} tabIndex={-1} id="draft-heading" className="rounded-md text-lg font-semibold">
         {preview ? "Draft, not saved" : "Plan preview"}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
       {preview && (
-        <p className="mt-2 text-sm font-medium">
-          {preview.days} {preview.days === 1 ? "day" : "days"}, {preview.availableHours} hours
-          available
-        </p>
+        <>
+          <p className="mt-1 text-sm">
+            {preview.days} {preview.days === 1 ? "day" : "days"}, {preview.availableHours} hours
+            available
+          </p>
+          <div className="mt-6">
+            <ModelText text={preview.generatedPlan} />
+          </div>
+        </>
       )}
-      {preview && (
-        <p className="mt-4 max-w-[70ch] leading-7 break-words whitespace-pre-wrap">
-          {preview.generatedPlan}
-        </p>
-      )}
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-3">
         {preview && (
-          <Button disabled={busy} focusableWhenDisabled onClick={() => onConfirm(preview)}>
+          <Button className="h-10 px-4" disabled={busy} focusableWhenDisabled onClick={() => onConfirm(preview)}>
             Confirm and save
           </Button>
         )}
         {/* One element for both labels, so keyboard focus survives a new draft. */}
         <Button
           variant={preview ? "outline" : "default"}
+          className="h-10 px-4"
           disabled={busy || !hasGoal}
           focusableWhenDisabled
           onClick={onPreview}
@@ -57,7 +54,7 @@ export function PlanDraft(props: PlanDraftProps) {
           {preview ? "Regenerate" : "Preview plan"}
         </Button>
       </div>
-      <div className="mt-2 flex flex-col gap-2">
+      <div className="mt-3 flex flex-col gap-2">
         <RequestStatus {...status} />
       </div>
     </section>

@@ -7,9 +7,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/api-client";
 import type { Rubric, Submission } from "../types";
 
-type SubmissionFormProps = { rubric?: Rubric; onSaved: (submission: Submission) => void };
+type SubmissionFormProps = {
+  rubric?: Rubric;
+  first: boolean;
+  onSaved: (submission: Submission) => void;
+};
 
-export function SubmissionForm({ rubric, onSaved }: SubmissionFormProps) {
+export function SubmissionForm({ rubric, first, onSaved }: SubmissionFormProps) {
   const { busy, message, error, run } = useRequest();
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -23,14 +27,14 @@ export function SubmissionForm({ rubric, onSaved }: SubmissionFormProps) {
       summary: String(form.get("summary")),
       codeExcerpt: String(form.get("codeExcerpt")),
     };
-    run("Saving the submission…", "Submission saved and opened below.", async () => {
+    run("Saving the submission…", "Submission saved and opened.", async () => {
       onSaved(await requestJson<Submission>("/api/submissions", "POST", body));
       element.reset();
     });
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-4 pt-2">
       <p className="text-sm break-words text-muted-foreground">
         {rubric ? `Reviewed against the rubric “${rubric.title}”.` : "Save a rubric first."}
       </p>
@@ -66,8 +70,8 @@ export function SubmissionForm({ rubric, onSaved }: SubmissionFormProps) {
       </div>
       <Button
         type="submit"
-        variant="outline"
-        className="self-start"
+        variant={first ? "default" : "outline"}
+        className="h-10 self-start px-4"
         disabled={busy || !rubric}
         focusableWhenDisabled
       >

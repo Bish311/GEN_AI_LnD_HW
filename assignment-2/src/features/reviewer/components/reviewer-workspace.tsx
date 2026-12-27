@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { messageOf, RequestStatus, type RequestState } from "@/components/request-status";
-import { Button } from "@/components/ui/button";
+import { LoadStatus, messageOf, RequestStatus, type RequestState } from "@/components/request-status";
+import { SplitPage, summaryStyle } from "@/components/split-page";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -18,9 +18,6 @@ import type { Rubric, Submission } from "../types";
 import { ReviewPanel } from "./review-panel";
 import { RubricForm } from "./rubric-form";
 import { SubmissionForm } from "./submission-form";
-
-const summaryStyle =
-  "cursor-pointer rounded-md font-medium focus-visible:outline-2 focus-visible:outline-ring";
 
 export function ReviewerWorkspace() {
   const [rubrics, setRubrics] = useState<Rubric[]>([]);
@@ -95,79 +92,14 @@ export function ReviewerWorkspace() {
     return rubrics.find((item) => item._id === id)?.title ?? "Rubric not found";
   }
 
-  return (
-    <div className="mt-4 flex flex-col gap-4">
-      <RequestStatus
-        message={
-          loading ? "Loading rubrics and submissions…" : loadError ? "" : "Workspace loaded."
-        }
-        error={loadError}
-      />
-      {loadError && (
-        <Button variant="outline" className="self-start" onClick={retry}>
-          Try again
-        </Button>
-      )}
-
-      <section aria-labelledby="rubric-heading" className="rounded-md border bg-card p-4 md:p-6">
-        <h2 id="rubric-heading" className="text-lg font-semibold">
-          Rubric
-        </h2>
-        {rubric && (
-          <div className="mt-3 flex flex-col gap-2">
-            <Label htmlFor="rubric-picker">Saved rubrics</Label>
-            <Select value={rubric._id} onValueChange={(id) => setRubricId(id ?? "")}>
-              <SelectTrigger id="rubric-picker" className="w-full max-w-md">
-                <SelectValue>{() => rubric.title}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {rubrics.map((item) => (
-                  <SelectItem key={item._id} value={item._id}>
-                    {item.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="max-w-[70ch] text-sm break-words whitespace-pre-wrap">
-              {rubric.assignmentInstructions}
-            </p>
-            <ul className="max-w-[70ch] list-disc pl-5 text-sm break-words">
-              {rubric.criteria.map((criterion, index) => (
-                <li key={index}>
-                  <span className="font-medium">{criterion.name}:</span> {criterion.description}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {ready && !rubric && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            No rubrics yet. Open New rubric to add one.
-          </p>
-        )}
-        <details className="mt-3">
-          <summary className={summaryStyle}>New rubric</summary>
-          <RubricForm loading={loading} onSaved={addRubric} />
-        </details>
-      </section>
-
-      <details className="rounded-md border bg-card p-4 md:p-6">
-        <summary className={summaryStyle}>
-          <h2 className="inline text-lg font-semibold">New submission</h2>
-        </summary>
-        <SubmissionForm rubric={rubric} onSaved={addSubmission} />
-      </details>
-
-      <section aria-labelledby="list-heading" className="rounded-md border bg-card p-4 md:p-6">
-        <h2 id="list-heading" className="text-lg font-semibold">
+  const side = (
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="list-heading" className="flex flex-col gap-2">
+        <h2 id="list-heading" className="font-semibold">
           Submissions
         </h2>
-        {ready && submissions.length === 0 && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            No submissions yet. Save a rubric, then open New submission.
-          </p>
-        )}
-        <ul className="mt-3 flex flex-col gap-2">
+        {ready && submissions.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
+        <ul className="-mx-3 flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:overflow-visible">
           {submissions.map((item) => (
             <li key={item._id}>
               <button
@@ -175,18 +107,21 @@ export function ReviewerWorkspace() {
                 aria-pressed={item._id === selectedId}
                 onClick={() => open(item._id)}
                 className={cn(
-                  "w-full rounded-md border px-3 py-2 text-left text-sm break-words",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  item._id === selectedId && "border-primary bg-muted ring-1 ring-primary",
+                  "w-full rounded-md px-2 py-2 text-left text-sm wrap-anywhere transition-colors hover:bg-secondary",
+                  "focus-visible:-outline-offset-2",
+                  item._id === selectedId && "bg-secondary",
                 )}
               >
-                <span className="block font-medium">{item.projectName}</span>
-                <span className="block text-muted-foreground">
-                  {item.status === "reviewed" ? "Reviewed" : "Pending"} ·{" "}
-                  {rubricTitle(item.rubricId)}
+                <span className={cn("block", item._id === selectedId ? "font-bold" : "font-medium")}>
+                  {item.projectName}
+                </span>
+                <span className="line-clamp-2 text-muted-foreground">
+                  {item.status === "reviewed" ? "Reviewed" : "Pending"}. {rubricTitle(item.rubricId)}
                 </span>
                 {states[item._id]?.busy && <span className="block">{states[item._id].message}</span>}
-                {states[item._id]?.error && <span className="block">Last request failed</span>}
+                {states[item._id]?.error && (
+                  <span className="block text-destructive">Last request failed</span>
+                )}
               </button>
             </li>
           ))}
@@ -198,8 +133,80 @@ export function ReviewerWorkspace() {
           }
           error={elsewhereState?.error ? `${elsewhere?.projectName}: ${elsewhereState.error}` : ""}
         />
+        <details>
+          <summary className={summaryStyle}>
+            <h2 className="inline">New submission</h2>
+          </summary>
+          <SubmissionForm
+            rubric={rubric}
+            first={ready && submissions.length === 0}
+            onSaved={addSubmission}
+          />
+        </details>
       </section>
 
+      <section aria-labelledby="rubric-heading" className="flex flex-col gap-2">
+        <h2 id="rubric-heading" className="font-semibold">
+          Rubric
+        </h2>
+        {rubric && (
+          <>
+            <Label htmlFor="rubric-picker" className="sr-only">
+              Saved rubrics
+            </Label>
+            <Select value={rubric._id} onValueChange={(id) => setRubricId(id ?? "")}>
+              <SelectTrigger id="rubric-picker">
+                <SelectValue>{() => rubric.title}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {rubrics.map((item) => (
+                  <SelectItem key={item._id} value={item._id}>
+                    {item.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <details>
+              <summary className={summaryStyle}>Instructions and criteria</summary>
+              <div className="flex flex-col gap-2 pt-1 text-sm wrap-anywhere text-muted-foreground">
+                <p className="whitespace-pre-wrap">{rubric.assignmentInstructions}</p>
+                <ul className="list-disc pl-5">
+                  {rubric.criteria.map((criterion, index) => (
+                    <li key={index}>
+                      <span className="font-medium text-foreground">{criterion.name}:</span>{" "}
+                      {criterion.description}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          </>
+        )}
+        {ready && !rubric && (
+          <p className="text-sm text-muted-foreground">No rubrics yet. Open New rubric to add one.</p>
+        )}
+        <details>
+          <summary className={summaryStyle}>New rubric</summary>
+          <RubricForm loading={loading} first={ready && rubrics.length === 0} onSaved={addRubric} />
+        </details>
+      </section>
+    </div>
+  );
+
+  return (
+    <SplitPage headingId="reviewer-heading" title="Project reviewer" side={side}>
+      <LoadStatus
+        loading={loading}
+        loadingText="Loading rubrics and submissions…"
+        loadedText="Workspace loaded."
+        error={loadError}
+        onRetry={retry}
+      />
+      {ready && submissions.length === 0 && (
+        <p className="text-muted-foreground">
+          No submissions yet. Save a rubric, then open New submission.
+        </p>
+      )}
       {submissions.map(
         (item) =>
           openIds.includes(item._id) && (
@@ -213,6 +220,6 @@ export function ReviewerWorkspace() {
             </div>
           ),
       )}
-    </div>
+    </SplitPage>
   );
 }

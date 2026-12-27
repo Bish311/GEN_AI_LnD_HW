@@ -15,9 +15,9 @@ import { nonEmptyLines } from "@/lib/lines";
 import { experienceLevels, type Profile } from "../types";
 import { RequestStatus, useRequest } from "@/components/request-status";
 
-type ProfileFormProps = { loading: boolean; onSaved: (profile: Profile) => void };
+type ProfileFormProps = { loading: boolean; first: boolean; onSaved: (profile: Profile) => void };
 
-export function ProfileForm({ loading, onSaved }: ProfileFormProps) {
+export function ProfileForm({ loading, first, onSaved }: ProfileFormProps) {
   const { busy, message, error, run } = useRequest();
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
@@ -37,48 +37,49 @@ export function ProfileForm({ loading, onSaved }: ProfileFormProps) {
 
   // Read-only, not disabled, while saving: the form resets afterwards and focus must not drop.
   return (
-    <section aria-labelledby="profile-heading" className="rounded-md border bg-card p-4 md:p-6">
-      <h2 id="profile-heading" className="text-lg font-semibold">
-        New profile
-      </h2>
-      <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="role">Role</Label>
-          <Input id="role" name="role" maxLength={120} readOnly={busy} required />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="experienceLevel">Experience level</Label>
-          <Select name="experienceLevel" defaultValue="Beginner" disabled={busy}>
-            <SelectTrigger id="experienceLevel" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {experienceLevels.map((level) => (
-                <SelectItem key={level} value={level}>
-                  {level}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="topics">Topics</Label>
-          <Textarea
-            id="topics"
-            name="topics"
-            aria-describedby="topics-hint"
-            readOnly={busy}
-            required
-          />
-          <p id="topics-hint" className="text-sm text-muted-foreground">
-            One per line, up to 10, each up to 60 characters.
-          </p>
-        </div>
-        <Button type="submit" className="self-start" disabled={busy || loading} focusableWhenDisabled>
-          Save profile
-        </Button>
-        <RequestStatus message={message} error={error} />
-      </form>
-    </section>
+    <form onSubmit={submit} aria-labelledby="profile-heading" className="flex flex-col gap-4 pt-2">
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="role">Role</Label>
+        <Input id="role" name="role" maxLength={120} readOnly={busy} required />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="experienceLevel">Experience level</Label>
+        <Select name="experienceLevel" defaultValue="Beginner" disabled={busy}>
+          <SelectTrigger id="experienceLevel">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {experienceLevels.map((level) => (
+              <SelectItem key={level} value={level}>
+                {level}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="topics">Topics</Label>
+        <Textarea
+          id="topics"
+          name="topics"
+          aria-describedby="topics-hint"
+          readOnly={busy}
+          required
+        />
+        <p id="topics-hint" className="text-sm text-muted-foreground">
+          One per line, up to 10, each up to 60 characters.
+        </p>
+      </div>
+      <Button
+        type="submit"
+        variant={first ? "default" : "outline"}
+        className="h-10 self-start px-4"
+        disabled={busy || loading}
+        focusableWhenDisabled
+      >
+        Save profile
+      </Button>
+      <RequestStatus message={message} error={error} />
+    </form>
   );
 }

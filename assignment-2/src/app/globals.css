@@ -2,15 +2,15 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Light theme only: this stops the components' dark: styles following the OS setting. */
+/* The only theme is dark: <html> carries .dark, so the components' dark: styles always apply. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex-sans);
+  --font-sans: var(--font-hanken);
+  --font-serif: var(--font-literata);
   --font-mono: var(--font-plex-mono);
-  --font-heading: var(--font-plex-sans);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -36,31 +36,33 @@
   --radius-4xl: var(--radius);
 }
 
+/* Blackboard green, chalk white, and one yellow chalk for the main action, focus and current page. */
 :root {
-  --background: #f2f4f7;
-  --foreground: #17213a;
-  --card: #ffffff;
-  --card-foreground: #17213a;
-  --popover: #ffffff;
-  --popover-foreground: #17213a;
-  --primary: #1f5f4b;
-  --primary-foreground: #ffffff;
-  --secondary: #e6eaf0;
-  --secondary-foreground: #17213a;
-  --muted: #e6eaf0;
-  --muted-foreground: #4a5568;
-  --accent: #e6eaf0;
-  --accent-foreground: #17213a;
-  --destructive: #a8201a;
-  --border: #d5dbe4;
-  --input: #7d899e;
-  --ring: #1f5f4b;
-  --radius: 6px;
+  color-scheme: dark;
+  --background: #1f2b27;
+  --foreground: #ebede6;
+  --card: #293733;
+  --card-foreground: #ebede6;
+  --popover: #293733;
+  --popover-foreground: #ebede6;
+  --primary: #e6d391;
+  --primary-foreground: #1f2b27;
+  --secondary: #33433e;
+  --secondary-foreground: #ebede6;
+  --muted: #33433e;
+  --muted-foreground: #aab5ad;
+  --accent: #33433e;
+  --accent-foreground: #ebede6;
+  --destructive: #f2a493;
+  --border: #3f4f49;
+  --input: #87968e;
+  --ring: #e6d391;
+  --radius: 4px;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
@@ -68,10 +70,13 @@
   html {
     @apply font-sans;
   }
-}
-
-/* Buttons stay focusable during a request, so :disabled never matches them. */
-[data-slot="button"][data-disabled] {
-  cursor: default;
-  opacity: 0.5;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
 }

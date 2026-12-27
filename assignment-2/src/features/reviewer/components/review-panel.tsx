@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { ModelText } from "@/components/model-text";
 import {
+  LoadStatus,
   messageOf,
   RequestStatus,
   useRequest,
@@ -20,7 +22,8 @@ type ReviewPanelProps = {
   onState: (state: RequestState) => void;
 };
 
-const textStyle = "mt-1 max-w-[70ch] text-base leading-7 break-words whitespace-pre-wrap";
+const textStyle = "mt-1 leading-7 wrap-anywhere whitespace-pre-wrap";
+const labelStyle = "mt-5 text-sm font-semibold text-muted-foreground";
 
 // One panel per opened submission, so a late reply and edited text stay with their own.
 export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: ReviewPanelProps) {
@@ -141,27 +144,22 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
   }
 
   return (
-    <section aria-labelledby={`review-${id}`} className="rounded-md border bg-card p-4 md:p-6">
-      <h2
-        ref={heading}
-        tabIndex={-1}
-        id={`review-${id}`}
-        className="rounded-md text-lg font-semibold break-words focus-visible:outline-2 focus-visible:outline-ring"
-      >
+    <section aria-labelledby={`review-${id}`}>
+      <h2 ref={heading} tabIndex={-1} id={`review-${id}`} className="rounded-md text-lg font-semibold">
         Review of {submission.projectName}
       </h2>
-      <p className="text-sm break-words text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         Status: {reviewed ? "Reviewed" : "Pending"}. Rubric: {rubricTitle}.
       </p>
 
-      <h3 className="mt-4 font-medium">Summary</h3>
+      <h3 className={labelStyle}>Summary</h3>
       <p className={textStyle}>{submission.summary}</p>
-      <h3 className="mt-4 font-medium">Code excerpt</h3>
+      <h3 className={labelStyle}>Code excerpt</h3>
       {submission.codeExcerpt ? (
         <pre
           tabIndex={0}
           aria-label="Code excerpt"
-          className="mt-1 max-h-80 overflow-auto rounded-md border p-3 font-mono text-sm break-words whitespace-pre-wrap focus-visible:outline-2 focus-visible:outline-ring"
+          className="mt-1 max-h-64 overflow-auto bg-card p-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
         >
           {submission.codeExcerpt}
         </pre>
@@ -169,53 +167,60 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
         <p className="mt-1 text-sm text-muted-foreground">No code was supplied.</p>
       )}
 
-      <div className="mt-4 flex flex-col gap-2 border-t pt-4">
-        <RequestStatus
-          message={reviews || loadError ? "" : "Loading reviews…"}
+      <div className="mt-8 flex flex-col gap-5 border-t pt-8">
+        <LoadStatus
+          loading={!reviews && !loadError}
+          loadingText="Loading reviews…"
+          loadedText=""
           error={loadError}
+          onRetry={retry}
         />
-        {loadError && (
-          <Button variant="outline" className="self-start" onClick={retry}>
-            Try again
-          </Button>
-        )}
 
         {approved && (
           <div>
-            <h3 className="font-medium">Approved feedback</h3>
+            <h3 className="text-lg font-semibold">Approved feedback</h3>
             <p className="text-sm text-muted-foreground">
-              Approved {formatSavedDate(approved.updatedAt)}
+              Final. Approved {formatSavedDate(approved.updatedAt)}.
             </p>
-            <p className={textStyle}>{approved.finalFeedback}</p>
+            <p className={`${textStyle} mt-4`}>{approved.finalFeedback}</p>
           </div>
         )}
         {unsent.map((edit) => (
           <div key={edit.number}>
-            <h3 className="font-medium">Your unsaved text from draft {edit.number}</h3>
+            <h3 className="font-semibold">Your unsaved text from draft {edit.number}</h3>
             <p className={textStyle}>{edit.text}</p>
           </div>
         ))}
 
         {!reviewed && (
-          <Button
-            variant={editing ? "outline" : "default"}
-            className="self-start"
-            disabled={busy || !reviews}
-            focusableWhenDisabled
-            onClick={generate}
-          >
-            {editing ? "Generate another draft" : "Generate draft"}
-          </Button>
+          <div className="flex flex-col items-start gap-3">
+            {reviews && !editing && (
+              <p className="text-muted-foreground">
+                No draft yet. Nothing is released until you approve a draft.
+              </p>
+            )}
+            <Button
+              variant={editing ? "outline" : "default"}
+              className="h-auto min-h-10 px-4 py-2 whitespace-normal"
+              disabled={busy || !reviews}
+              focusableWhenDisabled
+              onClick={generate}
+            >
+              {editing ? "Generate another draft" : "Generate draft"}
+            </Button>
+          </div>
         )}
         <RequestStatus message={generated} error={generation.error} />
 
         {editing && (
-          <form onSubmit={(event) => approve(event, editing)} className="flex flex-col gap-2">
-            <h3 className="font-medium">AI draft {draftNumber(editing)}, not approved</h3>
-            <p className="text-sm text-muted-foreground">
-              Written {formatSavedDate(editing.createdAt)}. Edit the text before approving. The AI
-              draft is kept unchanged.
-            </p>
+          <form onSubmit={(event) => approve(event, editing)} className="flex flex-col gap-3">
+            <div>
+              <h3 className="text-lg font-semibold">AI draft {draftNumber(editing)}, not approved</h3>
+              <p className="text-sm text-muted-foreground">
+                Written {formatSavedDate(editing.createdAt)}. Edit the text before approving. The AI
+                draft is kept unchanged.
+              </p>
+            </div>
             <Label htmlFor={`final-${id}`}>Final feedback</Label>
             <Textarea
               ref={editor}
@@ -231,10 +236,10 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
               readOnly={approval.busy}
               required
             />
-            <p id={`final-hint-${id}`} className="text-sm">
+            <p id={`final-hint-${id}`} className="text-sm text-muted-foreground">
               Approving saves this text as the final feedback. It cannot be undone.
             </p>
-            <Button type="submit" className="self-start" disabled={busy} focusableWhenDisabled>
+            <Button type="submit" className="h-10 self-start px-4" disabled={busy} focusableWhenDisabled>
               Approve feedback
             </Button>
           </form>
@@ -244,24 +249,30 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
         {reviews?.map(
           (review) =>
             review !== editing && (
-              <details key={review._id} className="rounded-md border p-3">
-                <summary className="cursor-pointer rounded-md text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
-                  AI draft {draftNumber(review)},{" "}
-                  {review === approved ? "behind the approved feedback" : "not approved"}, written{" "}
-                  {formatSavedDate(review.createdAt)}
+              <details key={review._id}>
+                <summary className="ml-4 cursor-pointer rounded-md [list-style-position:outside]">
+                  <span className="font-medium">
+                    AI draft {draftNumber(review)},{" "}
+                    {review === approved ? "behind the approved feedback" : "not approved"}
+                  </span>
+                  <span className="block text-sm text-muted-foreground">
+                    Written {formatSavedDate(review.createdAt)}
+                  </span>
                 </summary>
-                <p className={textStyle}>{review.draftFeedback}</p>
-                {!reviewed && (
-                  <Button
-                    variant="outline"
-                    className="mt-2"
-                    disabled={approval.busy}
-                    focusableWhenDisabled
-                    onClick={() => editDraft(review._id)}
-                  >
-                    Edit this draft
-                  </Button>
-                )}
+                <div className="mt-3 ml-4">
+                  <ModelText text={review.draftFeedback} />
+                  {!reviewed && (
+                    <Button
+                      variant="outline"
+                      className="mt-3 h-10 px-4"
+                      disabled={approval.busy}
+                      focusableWhenDisabled
+                      onClick={() => editDraft(review._id)}
+                    >
+                      Edit this draft
+                    </Button>
+                  )}
+                </div>
               </details>
             ),
         )}

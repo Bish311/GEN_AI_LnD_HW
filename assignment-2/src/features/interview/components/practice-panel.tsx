@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/api-client";
 import type { Questions, Review } from "../types";
+import { ModelText } from "@/components/model-text";
 import { RequestStatus, useRequest, type RequestState } from "@/components/request-status";
 
 type PracticePanelProps = {
@@ -48,47 +49,49 @@ export function PracticePanel(props: PracticePanelProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-labelledby={`${id}questions`} className="rounded-md border bg-card p-4 md:p-6">
+    <div className="flex flex-col gap-10">
+      <section aria-labelledby={`${id}questions`}>
         <h2 id={`${id}questions`} className="text-lg font-semibold">
           Questions
         </h2>
         <form onSubmit={generate} className="mt-3 flex flex-col gap-2">
           <Label htmlFor={`${id}count`}>Number of questions (1 to 10)</Label>
-          <Input
-            id={`${id}count`}
-            name="questionCount"
-            type="number"
-            min={1}
-            max={10}
-            step={1}
-            defaultValue={5}
-            className="w-24"
-            required
-          />
-          <Button
-            type="submit"
-            variant={questions ? "outline" : "default"}
-            className="self-start"
-            disabled={generation.busy}
-            focusableWhenDisabled
-          >
-            Generate questions
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Input
+              id={`${id}count`}
+              name="questionCount"
+              type="number"
+              min={1}
+              max={10}
+              step={1}
+              defaultValue={5}
+              className="w-20"
+              required
+            />
+            <Button
+              type="submit"
+              variant={questions ? "outline" : "default"}
+              className="h-10 px-4"
+              disabled={generation.busy}
+              focusableWhenDisabled
+            >
+              Generate questions
+            </Button>
+          </div>
           <RequestStatus message={generation.message} error={generation.error} />
         </form>
         {questions && (
-          <p className="mt-2 max-w-[70ch] text-base leading-7 break-words whitespace-pre-wrap">
-            {questions.questionsText}
-          </p>
+          <div className="mt-6">
+            <ModelText text={questions.questionsText} />
+          </div>
         )}
       </section>
 
-      <section aria-labelledby={`${id}answer`} className="rounded-md border bg-card p-4 md:p-6">
+      <section aria-labelledby={`${id}answer`} className="border-t pt-8">
         <h2 id={`${id}answer`} className="text-lg font-semibold">
           Your answer
         </h2>
-        <form onSubmit={submitAnswer} className="mt-3 flex flex-col gap-3">
+        <form onSubmit={submitAnswer} className="mt-3 flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor={`${id}question`}>Question</Label>
             <Textarea
@@ -116,20 +119,26 @@ export function PracticePanel(props: PracticePanelProps) {
               Up to 5,000 characters.
             </p>
           </div>
-          <Button type="submit" className="self-start" disabled={evaluation.busy} focusableWhenDisabled>
+          <Button
+            type="submit"
+            variant={questions ? "default" : "outline"}
+            className="h-10 self-start px-4"
+            disabled={evaluation.busy}
+            focusableWhenDisabled
+          >
             Review answer
           </Button>
           <RequestStatus message={evaluation.message} error={evaluation.error} />
         </form>
         {review && (
-          <div className="mt-2 border-t pt-4">
-            <h3 className="font-medium">Feedback</h3>
-            <p className="mt-1 max-w-[70ch] text-sm break-words whitespace-pre-wrap text-muted-foreground">
+          <div className="mt-8">
+            <h3 className="text-lg font-semibold">Feedback</h3>
+            <p className="mt-1 text-sm whitespace-pre-wrap text-muted-foreground">
               Question: {review.question}
             </p>
-            <p className="mt-2 max-w-[70ch] text-base leading-7 break-words whitespace-pre-wrap">
-              {review.feedback}
-            </p>
+            <div className="mt-4">
+              <ModelText text={review.feedback} />
+            </div>
           </div>
         )}
       </section>

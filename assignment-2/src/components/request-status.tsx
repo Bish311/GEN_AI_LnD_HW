@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "Something went wrong.";
@@ -46,14 +48,36 @@ function reveal(node: HTMLDivElement | null) {
 export function RequestStatus({ message, error }: { message: string; error: string }) {
   return (
     <>
-      <p role="status" className="min-h-5 text-sm text-muted-foreground">
+      <p role="status" className="text-sm text-muted-foreground empty:sr-only">
         {message}
       </p>
       {error && (
-        <Alert ref={reveal} variant="destructive">
+        <Alert ref={reveal} variant="destructive" className="wrap-anywhere">
           {error}
         </Alert>
       )}
     </>
+  );
+}
+
+type LoadStatusProps = {
+  loading: boolean;
+  loadingText: string;
+  loadedText: string;
+  error: string;
+  onRetry: () => void;
+};
+
+export function LoadStatus({ loading, loadingText, loadedText, error, onRetry }: LoadStatusProps) {
+  return (
+    // Once loaded the page shows the result, so the message is left for screen readers only.
+    <div className={cn("flex flex-col items-start gap-3", !loading && !error && "sr-only")}>
+      <RequestStatus message={loading ? loadingText : error ? "" : loadedText} error={error} />
+      {error && (
+        <Button variant="outline" className="h-10 px-4" onClick={onRetry}>
+          Try again
+        </Button>
+      )}
+    </div>
   );
 }

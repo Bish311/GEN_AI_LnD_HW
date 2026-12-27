@@ -35,8 +35,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-col gap-3 border-t pt-4">
-      <h3 className="font-medium">{goal ? "Edit goal" : "New goal"}</h3>
+    <form onSubmit={submit} className="flex flex-col gap-4 pt-2">
       <div className="flex flex-col gap-2">
         <Label htmlFor="subject">Subject</Label>
         <Input
@@ -90,7 +89,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
       <div className="flex flex-col gap-2">
         <Label htmlFor="proficiency">Proficiency</Label>
         <Select name="proficiency" defaultValue={goal?.proficiency ?? "Beginner"} disabled={busy}>
-          <SelectTrigger id="proficiency" className="w-full">
+          <SelectTrigger id="proficiency">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -105,7 +104,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
       <Button
         type="submit"
         variant={goal ? "outline" : "default"}
-        className="self-start"
+        className="h-10 self-start px-4"
         disabled={busy}
         focusableWhenDisabled
       >

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { ModelText } from "@/components/model-text";
 import { requestJson } from "@/lib/api-client";
 import { formatSavedDate } from "@/lib/format";
 import type { Review } from "../types";
-import { messageOf, RequestStatus } from "@/components/request-status";
+import { LoadStatus, messageOf } from "@/components/request-status";
 
 // Mounted only while its tab is open, so each visit reads the database again.
 export function ReviewHistory({ profileId }: { profileId: string }) {
@@ -25,33 +25,31 @@ export function ReviewHistory({ profileId }: { profileId: string }) {
   }
 
   return (
-    <section aria-labelledby="history-heading" className="rounded-md border bg-card p-4 md:p-6">
+    <section aria-labelledby="history-heading">
       <h2 id="history-heading" className="text-lg font-semibold">
         Saved reviews
       </h2>
-      <RequestStatus
-        message={reviews ? "Reviews loaded." : error ? "" : "Loading reviews…"}
+      <LoadStatus
+        loading={!reviews && !error}
+        loadingText="Loading reviews…"
+        loadedText="Reviews loaded."
         error={error}
+        onRetry={retry}
       />
-      {error && (
-        <Button variant="outline" className="mt-2" onClick={retry}>
-          Try again
-        </Button>
-      )}
       {reviews?.length === 0 && (
-        <p className="text-sm text-muted-foreground">No saved reviews for this profile yet.</p>
+        <p className="mt-1 text-muted-foreground">
+          No saved reviews for this profile yet. Review an answer on the Practice tab.
+        </p>
       )}
       <ul className="divide-y">
         {reviews?.map((review) => (
-          <li key={review._id} className="max-w-[70ch] py-4 break-words">
-            <h3 className="font-medium whitespace-pre-wrap">{review.question}</h3>
-            <p className="text-sm text-muted-foreground">
-              Saved {formatSavedDate(review.createdAt)}
-            </p>
-            <h4 className="mt-3 text-sm font-semibold">Answer</h4>
-            <p className="mt-1 text-base leading-7 whitespace-pre-wrap">{review.answer}</p>
-            <h4 className="mt-3 text-sm font-semibold">Feedback</h4>
-            <p className="mt-1 text-base leading-7 whitespace-pre-wrap">{review.feedback}</p>
+          <li key={review._id} className="py-6">
+            <h3 className="font-semibold whitespace-pre-wrap">{review.question}</h3>
+            <p className="text-sm text-muted-foreground">Saved {formatSavedDate(review.createdAt)}</p>
+            <h4 className="mt-4 text-sm font-semibold text-muted-foreground">Answer</h4>
+            <p className="mt-1 leading-7 whitespace-pre-wrap">{review.answer}</p>
+            <h4 className="mt-4 mb-1 text-sm font-semibold text-muted-foreground">Feedback</h4>
+            <ModelText text={review.feedback} />
           </li>
         ))}
       </ul>
