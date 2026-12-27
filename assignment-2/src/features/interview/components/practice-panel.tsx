@@ -7,13 +7,18 @@ import { requestJson } from "@/lib/api-client";
 import type { Questions, Review } from "../types";
 import { RequestStatus, useRequest, type RequestState } from "@/components/request-status";
 
-type PracticePanelProps = { profileId: string; onReview: (state: RequestState) => void };
+type PracticePanelProps = {
+  profileId: string;
+  onGeneration: (state: RequestState) => void;
+  onReview: (state: RequestState) => void;
+};
 
 // One panel per profile, so a late reply and typed text stay with their own profile.
-export function PracticePanel({ profileId, onReview }: PracticePanelProps) {
+export function PracticePanel(props: PracticePanelProps) {
+  const { profileId, onGeneration, onReview } = props;
   const [questions, setQuestions] = useState<Questions>();
   const [review, setReview] = useState<Review>();
-  const generation = useRequest();
+  const generation = useRequest(onGeneration);
   const evaluation = useRequest(onReview);
   const id = useId();
 

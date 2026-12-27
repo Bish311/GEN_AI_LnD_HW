@@ -76,6 +76,7 @@ A model call is given 90 seconds and is not retried. A failed call answers 502.
 - Text typed by users is fenced off in the prompt. This lowers the risk of it steering the model
   but cannot rule it out.
 - With the database stopped, a request answers 500 after about 5 seconds.
+- Generated interview questions are saved but not shown again after a refresh.
 
 ## Server check
 
@@ -85,6 +86,6 @@ called, so they say nothing about the quality of a reply.
 
 ## Difference from the briefs
 
-Open point: the briefs name JavaScript, Express and the LangChain Gemini integration. This app uses
+The briefs name JavaScript, Express and the LangChain Gemini integration. This app uses
 TypeScript, Next.js route handlers and OpenRouter through LangChain. MongoDB, Mongoose and React are
 as the briefs say.

@@ -75,10 +75,10 @@ or manipulated reply therefore costs an instructor some reading, not a released 
 
 Code enforces: the rubric and submission are read from the database, the input limits, that only a
 complete, nonempty reply is saved, that a draft starts unapproved, and that a submission gets at most
-one approved review, even when two approvals arrive together. A unique index does this, and approval
-waits for it: if it cannot be built, approval fails. If the database is dropped while the server
-runs, restart the app so the index is built again. The rubric and the submission reach the model in
-separate data blocks, never in the system prompt.
+one approved review, even when two approvals arrive together. A unique index does this. Each
+approval builds it first, also after the database was dropped while the server runs: if it cannot be
+built, approval fails. The rubric and the submission reach the model in separate data blocks, never
+in the system prompt.
 
 The model is asked, but not forced, to: review every criterion with an observation, the missing
 evidence and one improvement; say when the evidence is insufficient; give no grade; never claim to

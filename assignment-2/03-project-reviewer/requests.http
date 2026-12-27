@@ -1,5 +1,5 @@
 # Scenarios from the assignment, for the VS Code REST Client. Run from the top.
-# Start the app first (npm run dev). Each generate on a pending submission calls the model once and costs money.
+# Start the app first (npm run dev). Each generate on a pending submission calls the model once and uses one request of the daily limit.
 # The "provider error" scenario cannot be sent over HTTP; submissions.test.ts covers it.
 @base = http://localhost:3010/api
 

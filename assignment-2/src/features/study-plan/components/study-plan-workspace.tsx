@@ -96,7 +96,11 @@ export function StudyPlanWorkspace() {
     run("goal", "Saving the goal…", "Goal saved.", async () => {
       const url = goal ? `/api/goals/${goal._id}` : "/api/goals";
       const saved = await requestJson<Goal>(url, goal ? "PATCH" : "POST", values);
-      setGoals(goal ? goals.with(goals.indexOf(goal), saved) : [saved, ...goals]);
+      // A load can finish while this save waits, so both cases start from the current list.
+      setGoals((current) => {
+        if (!goal) return mergeById([saved], current);
+        return current.with(current.findIndex((item) => item._id === saved._id), saved);
+      });
       setGoalId(saved._id);
       setPreview(undefined);
     });
@@ -115,7 +119,7 @@ export function StudyPlanWorkspace() {
       try {
         const body = { goalId: draft.goalId, goalVersion, generatedPlan };
         const saved = await requestJson<SavedPlan>("/api/plans/confirm", "POST", body);
-        setPlans([saved, ...plans]);
+        setPlans((current) => mergeById([saved], current));
         setPreview(undefined);
         focusHeading(draftHeading.current);
       } catch (caught) {

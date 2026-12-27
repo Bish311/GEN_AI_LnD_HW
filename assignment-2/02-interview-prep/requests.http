@@ -1,5 +1,5 @@
 # Scenarios from the assignment, for the VS Code REST Client. Run from the top.
-# Start the app first (npm run dev). Each valid generate or review calls the model once and costs money.
+# Start the app first (npm run dev). Each valid generate or review calls the model once and uses one request of the daily limit.
 # The "provider error" scenario cannot be sent over HTTP; practice.test.ts covers it.
 @base = http://localhost:3010/api
 

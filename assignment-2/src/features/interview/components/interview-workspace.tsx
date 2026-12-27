@@ -19,8 +19,18 @@ import { ProfileForm } from "./profile-form";
 import { messageOf, RequestStatus, type RequestState } from "@/components/request-status";
 import { ReviewHistory } from "./review-history";
 
+type Results = { generation?: RequestState; review?: RequestState };
+
 function profileName(profile: Profile): string {
   return `${profile.role}, ${profile.experienceLevel}`;
+}
+
+function withoutText(state?: RequestState): RequestState | undefined {
+  return state && !state.busy ? { ...state, message: "", error: "" } : state;
+}
+
+function failure(label: string, error?: string): string {
+  return error ? `${label} ${error}` : "";
 }
 
 export function InterviewWorkspace() {
@@ -30,9 +40,12 @@ export function InterviewWorkspace() {
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState("profile");
-  const [reviewStates, setReviewStates] = useState<Record<string, RequestState>>({});
-  const reviewState = reviewStates[profileId];
-  const elsewhere = tab === "practice" ? undefined : reviewState;
+  const [results, setResults] = useState<Record<string, Results>>({});
+  const [lastProfileId, setLastProfileId] = useState(profileId);
+  const reviewBusy = results[profileId]?.review?.busy;
+  const elsewhere = tab === "practice" ? undefined : results[profileId];
+  const generationError = failure("Questions not generated.", elsewhere?.generation?.error);
+  const reviewError = failure("Review not saved.", elsewhere?.review?.error);
   const profile = profiles.find((item) => item._id === profileId);
 
   useEffect(() => {
@@ -58,11 +71,28 @@ export function InterviewWorkspace() {
     setProfileId(saved._id);
   }
 
+  function report(id: string, change: Results) {
+    setResults((current) => ({ ...current, [id]: { ...current[id], ...change } }));
+  }
+
+  // A finished result that was on screen is not announced a second time.
+  function forgetFinished(id: string) {
+    setResults((current) => {
+      const { generation, review } = current[id] ?? {};
+      const seen = { generation: withoutText(generation), review: withoutText(review) };
+      return { ...current, [id]: seen };
+    });
+  }
+
+  // Checked here because both the picker and a newly saved profile change the selection.
+  if (lastProfileId !== profileId) {
+    setLastProfileId(profileId);
+    forgetFinished(lastProfileId);
+  }
+
   function changeTab(next: string) {
     // A finished result is seen on Practice, so it is not announced again after leaving it.
-    if ((next === "practice" || tab === "practice") && reviewState && !reviewState.busy) {
-      setReviewStates((current) => ({ ...current, [profileId]: { ...reviewState, message: "", error: "" } }));
-    }
+    if (next === "practice" || tab === "practice") forgetFinished(profileId);
     setTab(next);
   }
 
@@ -109,10 +139,10 @@ export function InterviewWorkspace() {
           <TabsTrigger value="practice">Practice</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
-        {/* The Practice panel is hidden on other tabs, so its review result shows here. */}
+        {/* The Practice panel is hidden on other tabs, so its results show here. */}
         <RequestStatus
-          message={elsewhere?.message ?? ""}
-          error={elsewhere?.error ? `Review not saved. ${elsewhere.error}` : ""}
+          message={`${elsewhere?.generation?.message ?? ""} ${elsewhere?.review?.message ?? ""}`.trim()}
+          error={`${generationError} ${reviewError}`.trim()}
         />
         {/* Kept mounted so typed text and questions survive a tab change. */}
         <TabsContent value="profile" keepMounted>
@@ -123,9 +153,8 @@ export function InterviewWorkspace() {
             <div key={item._id} hidden={item._id !== profileId}>
               <PracticePanel
                 profileId={item._id}
-                onReview={(state) =>
-                  setReviewStates((current) => ({ ...current, [item._id]: state }))
-                }
+                onGeneration={(generation) => report(item._id, { generation })}
+                onReview={(review) => report(item._id, { review })}
               />
             </div>
           ))}
@@ -134,7 +163,7 @@ export function InterviewWorkspace() {
         <TabsContent value="history">
           {/* A new key when a review starts or ends makes History read the database again. */}
           {profile ? (
-            <ReviewHistory key={`${profile._id} ${reviewState?.busy}`} profileId={profile._id} />
+            <ReviewHistory key={`${profile._id} ${reviewBusy}`} profileId={profile._id} />
           ) : (
             noProfile
           )}

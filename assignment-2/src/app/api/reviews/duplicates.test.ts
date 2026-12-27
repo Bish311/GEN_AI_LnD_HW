@@ -5,7 +5,7 @@ import { useTestDatabase } from "../../../../test/mongo";
 useTestDatabase();
 
 // Its own file: the duplicates must be stored before the models are first compiled.
-it("approves nothing while the one-approval index cannot be built", async () => {
+it("approves nothing until the one-approval index is built, then approves", async () => {
   const submissionId = new mongoose.Types.ObjectId();
   const reviews = mongoose.connection.collection("reviews");
   await reviews.insertMany([
@@ -26,8 +26,16 @@ it("approves nothing while the one-approval index cannot be built", async () => 
     body: JSON.stringify({ finalFeedback: "Instructor text" }),
   });
 
-  const response = await PATCH(request, { params: Promise.resolve({ id: draft.id }) });
+  const params = { params: Promise.resolve({ id: draft.id }) };
 
-  expect(response.status).toBe(500);
+  const refused = await PATCH(request.clone(), params);
+
+  expect(refused.status).toBe(500);
   expect((await Review.findById(draft._id))?.status).toBe("draft");
+
+  await reviews.deleteOne({ draftFeedback: "Two" });
+  const retried = await PATCH(request, params);
+
+  expect(retried.status).toBe(200);
+  expect(await reviews.indexes()).toContainEqual(expect.objectContaining({ unique: true }));
 });

@@ -21,8 +21,8 @@ export async function requireOpenSubmission(submissionId: mongoose.Types.ObjectI
 
 export async function approveReview(id: string, finalFeedback: string) {
   await connectDb();
-  // Without this a failed index build is silent and a second draft could be approved.
-  await Review.init();
+  // A failed index build is otherwise silent. Not init(), which remembers a failure.
+  await Review.createIndexes();
   const review = await Review.findById(id);
   if (!review) throw new HttpError(404, "Review not found");
   if (review.status === "approved") {
