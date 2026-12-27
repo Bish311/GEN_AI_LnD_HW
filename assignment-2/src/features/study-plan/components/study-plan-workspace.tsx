@@ -191,7 +191,7 @@ export function StudyPlanWorkspace() {
         />
       </details>
       {/* Outside the form, which remounts after a save and would swallow the announcement. */}
-      <div ref={goalStatus} tabIndex={-1} className="flex flex-col gap-2 rounded-md">
+      <div ref={goalStatus} tabIndex={-1} className="flex flex-col gap-2 rounded-md has-[[role=status]:empty]:not-has-[[role=alert]]:absolute">
         <RequestStatus {...statusFor("goal")} />
       </div>
     </section>
@@ -200,6 +200,7 @@ export function StudyPlanWorkspace() {
   return (
     <SplitPage headingId="study-plan-heading" title="Study plan" side={side}>
       <LoadStatus
+        className="panel p-4 md:p-5"
         loading={loading}
         loadingText="Loading goals and plans…"
         loadedText="Goals and plans loaded."

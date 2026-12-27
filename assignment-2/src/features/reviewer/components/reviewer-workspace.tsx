@@ -86,8 +86,8 @@ export function ReviewerWorkspace() {
     });
     const heading = document.getElementById(`review-${id}`);
     if (!heading) return;
-    const { top, bottom } = heading.getBoundingClientRect();
-    if (top < 0 || bottom > window.innerHeight) heading.scrollIntoView({ block: "start" });
+    const { top } = heading.getBoundingClientRect();
+    if (top < 0 || top > window.innerHeight / 2) heading.scrollIntoView({ block: "start" });
   }
 
   function addRubric(saved: Rubric) {
@@ -124,7 +124,7 @@ export function ReviewerWorkspace() {
           Submissions
         </h2>
         {ready && submissions.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
-        <ul className="-mx-2 flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:overflow-visible">
+        <ul className="-mx-2 md:-mx-3 flex max-h-60 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:overflow-visible">
           {submissions.map((item) => (
             <li key={item._id}>
               <button
@@ -134,7 +134,7 @@ export function ReviewerWorkspace() {
                 className={cn(
                   "w-full rounded-md px-2 py-2 text-left text-sm wrap-anywhere transition-colors hover:bg-secondary",
                   "focus-visible:-outline-offset-2",
-                  item._id === selectedId && "bg-secondary",
+                  item._id === selectedId && "bg-secondary forced-colors:underline",
                 )}
               >
                 <span className={cn("block", item._id === selectedId ? "font-bold" : "font-medium")}>
@@ -221,6 +221,7 @@ export function ReviewerWorkspace() {
   return (
     <SplitPage headingId="reviewer-heading" title="Project reviewer" side={side}>
       <LoadStatus
+        className="panel p-4 md:p-5"
         loading={loading}
         loadingText="Loading rubrics and submissions…"
         loadedText="Workspace loaded."
@@ -228,7 +229,7 @@ export function ReviewerWorkspace() {
         onRetry={retry}
       />
       {ready && submissions.length === 0 && (
-        <p className="text-muted-foreground">
+        <p className="panel p-4 md:p-5 text-muted-foreground">
           No submissions yet. {rubric ? "Add one under New submission." : "Save a rubric, then open New submission."}
         </p>
       )}

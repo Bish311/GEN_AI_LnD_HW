@@ -140,6 +140,7 @@ export function InterviewWorkspace() {
   return (
     <SplitPage headingId="interview-heading" title="Interview prep" side={side}>
       <LoadStatus
+        className="panel p-4 md:p-5"
         loading={loading}
         loadingText="Loading profiles…"
         loadedText="Profiles loaded."

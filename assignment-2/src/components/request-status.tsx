@@ -63,6 +63,7 @@ export function RequestStatus({ message, error, ref }: RequestStatusProps) {
 }
 
 type LoadStatusProps = {
+  className?: string;
   loading: boolean;
   loadingText: string;
   loadedText: string;
@@ -70,10 +71,10 @@ type LoadStatusProps = {
   onRetry: () => void;
 };
 
-export function LoadStatus({ loading, loadingText, loadedText, error, onRetry }: LoadStatusProps) {
+export function LoadStatus({ className, loading, loadingText, loadedText, error, onRetry }: LoadStatusProps) {
   return (
     // Once loaded the page shows the result, so the message is left for screen readers only.
-    <div className={cn("flex flex-col items-start gap-3", !loading && !error && "sr-only")}>
+    <div className={cn("flex flex-col items-start gap-3", !loading && !error ? "sr-only" : className)}>
       <RequestStatus message={loading ? loadingText : error ? "" : loadedText} error={error} />
       {error && (
         <Button variant="outline" className="h-10 px-4" onClick={onRetry}>

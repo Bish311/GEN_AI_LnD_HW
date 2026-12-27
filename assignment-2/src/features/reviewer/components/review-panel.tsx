@@ -146,28 +146,28 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
   return (
     <section aria-labelledby={`review-${id}`} className="flex flex-col gap-4">
       <div className="panel p-4 md:p-5">
-      <h2 ref={heading} tabIndex={-1} id={`review-${id}`} className="rounded-md text-lg font-semibold">
-        Review of {submission.projectName}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        Status: {reviewed ? "Reviewed" : "Pending"}. Rubric: {rubricTitle}.
-      </p>
+        <h2 ref={heading} tabIndex={-1} id={`review-${id}`} className="scroll-mt-8 rounded-md text-lg font-semibold">
+          Review of {submission.projectName}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Status: {reviewed ? "Reviewed" : "Pending"}. Rubric: {rubricTitle}.
+        </p>
 
-      <h3 className={labelStyle}>Summary</h3>
-      <p className={textStyle}>{submission.summary}</p>
-      <h3 className={labelStyle}>Code excerpt</h3>
-      {submission.codeExcerpt ? (
-        <pre
-          tabIndex={0}
-          role="group"
-          aria-label="Code excerpt"
-          className="mt-1 max-h-96 overflow-auto rounded-md bg-muted p-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
-        >
-          {submission.codeExcerpt}
-        </pre>
-      ) : (
-        <p className="mt-1 text-sm text-muted-foreground">No code was supplied.</p>
-      )}
+        <h3 className={labelStyle}>Summary</h3>
+        <p className={textStyle}>{submission.summary}</p>
+        <h3 className={labelStyle}>Code excerpt</h3>
+        {submission.codeExcerpt ? (
+          <pre
+            tabIndex={0}
+            role="group"
+            aria-label="Code excerpt"
+            className="mt-1 max-h-96 overflow-auto rounded-md bg-muted p-3 font-mono text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap focus-visible:-outline-offset-2"
+          >
+            {submission.codeExcerpt}
+          </pre>
+        ) : (
+          <p className="mt-1 text-sm text-muted-foreground">No code was supplied.</p>
+        )}
       </div>
 
       <div className="panel p-4 md:p-5 flex flex-col gap-5">
