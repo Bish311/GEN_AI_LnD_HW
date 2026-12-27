@@ -14,7 +14,7 @@ function Subheading({ children }: Children) {
 
 // Only an item of text alone keeps its line breaks: around a block, the kept newlines would show as blank lines.
 const listClass =
-  "space-y-1 pl-6 [&_li>*+*]:mt-2 [&_li>pre]:mt-2 [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote))]:whitespace-pre-line [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote))_br]:hidden";
+  "space-y-1 pl-6 [&_li>*+*]:mt-2 [&_li>pre]:mt-2 [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote,>h3,>h4,>hr))]:whitespace-pre-line [&_li:not(:has(>p,>ul,>ol,>pre,>blockquote,>h3,>h4,>hr))_br]:hidden";
 
 const components: Components = {
   h1: Heading,

@@ -12,9 +12,9 @@
   }
 }
 
-/* Windows tall enough to keep the message box pinned to the bottom. */
+/* Windows that scroll the page but have room to keep the message box pinned. Pinned inside `fit`, it could cover the transcript. */
 @custom-variant pin {
-  @media (min-height: 30rem) {
+  @media (34rem <= height < 44rem) and (width < 48rem) {
     @slot;
   }
 }
