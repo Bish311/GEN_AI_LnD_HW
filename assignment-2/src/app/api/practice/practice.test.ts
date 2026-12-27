@@ -104,6 +104,7 @@ describe("POST /api/practice/generate", () => {
     await send(generate, { profileId: profile.id, questionCount: 5 });
 
     expectFencedProfile(sentPrompt());
+    expect(sentPrompt()[0].content).toContain('"&lt;" stands for "<" in the data blocks.');
   });
 });
 
@@ -138,6 +139,7 @@ describe("POST /api/practice/review", () => {
 
     expectFencedProfile(sentPrompt());
     expect(sentPrompt()[1].content).toContain("Experience level: Advanced");
+    expect(sentPrompt()[0].content).toContain('"&lt;" stands for "<" in the data blocks.');
   });
 
   it("escapes the answer and question and never puts them in the system message", async () => {
