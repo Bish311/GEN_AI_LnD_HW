@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { requestJson } from "@/lib/api-client";
+import { mergeById } from "@/lib/merge-by-id";
 import { cn } from "@/lib/utils";
 import type { Rubric, Submission } from "../types";
 import { ReviewPanel } from "./review-panel";
@@ -44,11 +45,11 @@ export function ReviewerWorkspace() {
     ])
       .then(([loadedRubrics, loadedSubmissions]) => {
         const first = loadedSubmissions[0]?._id ?? "";
-        setRubrics(loadedRubrics);
-        setSubmissions(loadedSubmissions);
-        setRubricId(loadedRubrics[0]?._id ?? "");
-        setSelectedId(first);
-        setOpenIds(first ? [first] : []);
+        setRubrics((current) => mergeById(current, loadedRubrics));
+        setSubmissions((current) => mergeById(current, loadedSubmissions));
+        setRubricId((current) => current || (loadedRubrics[0]?._id ?? ""));
+        setSelectedId((current) => current || first);
+        setOpenIds((current) => (current.length || !first ? current : [first]));
       })
       .catch((caught: unknown) => setLoadError(messageOf(caught)))
       .finally(() => setLoading(false));
@@ -68,12 +69,12 @@ export function ReviewerWorkspace() {
   }
 
   function addRubric(saved: Rubric) {
-    setRubrics((current) => [saved, ...current]);
+    setRubrics((current) => mergeById([saved], current));
     setRubricId(saved._id);
   }
 
   function addSubmission(saved: Submission) {
-    setSubmissions((current) => [saved, ...current]);
+    setSubmissions((current) => mergeById([saved], current));
     open(saved._id);
   }
 

@@ -13,6 +13,7 @@ import {
 import { messageOf, RequestStatus, useRequest } from "@/components/request-status";
 import { ApiError, requestJson } from "@/lib/api-client";
 import { formatDay } from "@/lib/format";
+import { mergeById } from "@/lib/merge-by-id";
 import type { Goal, PlanPreview, SavedPlan } from "../types";
 import { GoalForm, type GoalValues } from "./goal-form";
 import { PlanDraft } from "./plan-draft";
@@ -39,9 +40,10 @@ export function StudyPlanWorkspace() {
   const [preview, setPreview] = useState<PlanPreview>();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const request = useRequest();
   const [area, setArea] = useState<Area>("goal");
-  const goalHeading = useRef<HTMLHeadingElement>(null);
+  const goalStatus = useRef<HTMLDivElement>(null);
   const draftHeading = useRef<HTMLHeadingElement>(null);
   const goal = goals.find((item) => item._id === goalId);
   const busy = loading || request.busy;
@@ -49,13 +51,28 @@ export function StudyPlanWorkspace() {
   useEffect(() => {
     Promise.all([requestJson<Goal[]>("/api/goals"), requestJson<SavedPlan[]>("/api/plans")])
       .then(([loadedGoals, loadedPlans]) => {
-        setGoals(loadedGoals);
-        setPlans(loadedPlans);
-        setGoalId(loadedGoals[0]?._id ?? "");
+        setGoals((current) => mergeById(current, loadedGoals));
+        setPlans((current) => mergeById(current, loadedPlans));
+        setGoalId((current) => current || (loadedGoals[0]?._id ?? ""));
       })
       .catch((caught: unknown) => setLoadError(messageOf(caught)))
       .finally(() => setLoading(false));
-  }, []);
+  }, [attempt]);
+
+  const goalSaved = area === "goal" && request.message === "Goal saved.";
+
+  useEffect(() => {
+    // After the render, so the picker that appears above cannot push the message off screen.
+    if (goalSaved) goalStatus.current?.focus();
+  }, [goalSaved]);
+
+  function retry() {
+    // The button unmounts, so focus moves to the page heading first.
+    document.getElementById("study-plan-heading")?.focus();
+    setLoading(true);
+    setLoadError("");
+    setAttempt(attempt + 1);
+  }
 
   // Both forms share one lock; the area says which of them shows the status.
   function run(target: Area, progress: string, done: string, work: () => Promise<void>) {
@@ -82,7 +99,6 @@ export function StudyPlanWorkspace() {
       setGoals(goal ? goals.with(goals.indexOf(goal), saved) : [saved, ...goals]);
       setGoalId(saved._id);
       setPreview(undefined);
-      focusHeading(goalHeading.current);
     });
   }
 
@@ -122,15 +138,15 @@ export function StudyPlanWorkspace() {
         message={loading ? "Loading goals and plans…" : loadError ? "" : "Goals and plans loaded."}
         error={loadError}
       />
+      {loadError && (
+        <Button variant="outline" className="self-start" onClick={retry}>
+          Try again
+        </Button>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <section aria-labelledby="goal-heading" className="rounded-md border bg-card p-4">
-          <h2
-            ref={goalHeading}
-            tabIndex={-1}
-            id="goal-heading"
-            className="rounded-md text-lg font-semibold focus-visible:outline-2 focus-visible:outline-ring"
-          >
+          <h2 id="goal-heading" className="text-lg font-semibold">
             Goal
           </h2>
           {goals.length > 0 && (
@@ -170,7 +186,11 @@ export function StudyPlanWorkspace() {
             onSave={saveGoal}
           />
           {/* Outside the form, which remounts after a save and would swallow the announcement. */}
-          <div className="mt-2 flex flex-col gap-2">
+          <div
+            ref={goalStatus}
+            tabIndex={-1}
+            className="mt-2 flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-ring"
+          >
             <RequestStatus {...statusFor("goal")} />
           </div>
         </section>

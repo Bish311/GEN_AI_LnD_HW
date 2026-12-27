@@ -59,7 +59,7 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
           required
         />
         <p id="topics-hint" className="text-sm text-muted-foreground">
-          One per line, up to 10.
+          One per line, up to 10, each up to 60 characters.
         </p>
       </div>
       <div className="flex flex-col gap-2">

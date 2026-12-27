@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { requestJson } from "@/lib/api-client";
+import { mergeById } from "@/lib/merge-by-id";
 import type { Profile } from "../types";
 import { PracticePanel } from "./practice-panel";
 import { ProfileForm } from "./profile-form";
@@ -37,7 +38,7 @@ export function InterviewWorkspace() {
   useEffect(() => {
     requestJson<Profile[]>("/api/profiles")
       .then((loaded) => {
-        setProfiles(loaded);
+        setProfiles((current) => mergeById(current, loaded));
         setProfileId((current) => current || (loaded[0]?._id ?? ""));
       })
       .catch((caught: unknown) => setLoadError(messageOf(caught)))
@@ -53,8 +54,16 @@ export function InterviewWorkspace() {
   }
 
   function addProfile(saved: Profile) {
-    setProfiles((current) => [saved, ...current]);
+    setProfiles((current) => mergeById([saved], current));
     setProfileId(saved._id);
+  }
+
+  function changeTab(next: string) {
+    // A finished result is seen on Practice, so it is not announced again after leaving it.
+    if ((next === "practice" || tab === "practice") && reviewState && !reviewState.busy) {
+      setReviewStates((current) => ({ ...current, [profileId]: { ...reviewState, message: "", error: "" } }));
+    }
+    setTab(next);
   }
 
   const noProfile = !loading && !loadError && (
@@ -94,7 +103,7 @@ export function InterviewWorkspace() {
         </div>
       )}
 
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs value={tab} onValueChange={changeTab}>
         <TabsList>
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="practice">Practice</TabsTrigger>
