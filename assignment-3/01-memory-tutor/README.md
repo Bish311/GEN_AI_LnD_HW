@@ -70,7 +70,7 @@ Automated tests cover these code results, except the restart, which follows from
 
 ## Live results
 
-Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP (this task has no page). The quotes are copied from the responses. Pass or fail is judged against the brief's acceptance tests.
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP (this task has no page): 12 of the week's 20 live requests. The quotes are copied from the responses. Pass or fail is judged against the brief's acceptance tests.
 
 | Scenario | Prompt | What the reply showed | Result |
 | --- | --- | --- | --- |

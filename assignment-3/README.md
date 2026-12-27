@@ -14,7 +14,7 @@ A language model remembers nothing between calls. This app adds memory itself: i
 
 ## Live results
 
-Run on 2026-12-27 with `nvidia/nemotron-3.5-super-vl:free`, 20 live model requests in all. Results: [01](01-memory-tutor/README.md#live-results), [02](02-multi-chat/README.md#live-results), [03](03-persistent-history/README.md#live-results).
+Run on 2026-12-27 with `nvidia/nemotron-3.5-super-vl:free`, 20 live model requests in all: 12 for assignment 01, 4 for 02 and 4 for 03. Results: [01](01-memory-tutor/README.md#live-results), [02](02-multi-chat/README.md#live-results), [03](03-persistent-history/README.md#live-results).
 
 ## Setup
 

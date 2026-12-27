@@ -123,7 +123,7 @@ Automated tests cover these in `src/app/api/ai/chat/persistent-chat.test.ts` and
 
 ## Live results
 
-Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP, with the Docker database. The quotes are copied from the responses. The screenshots show the records from that run, read back from the database by `/history` with no model call.
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP, with the Docker database: 4 of the week's 20 live requests. The quotes are copied from the responses. The screenshots show the records from that run, read back from the database by `/history` with no model call.
 
 | Scenario | Prompt or request | What the response showed | Result |
 | --- | --- | --- | --- |

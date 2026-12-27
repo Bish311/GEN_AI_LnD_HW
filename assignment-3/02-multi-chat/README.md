@@ -33,18 +33,18 @@ From `assignment-3/`, follow the setup in the [memory tutor README](../01-memory
 
 ## Live results
 
-Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`. Screenshots 1 to 6 and 8 are from the live run of the page. Screenshot 7 is not: its responses were replayed and faked in the browser. The replies on the page were not logged, so the table describes them without quoting. HTTP replies from the same route are quoted in the [memory tutor results](../01-memory-tutor/README.md#live-results).
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`. Four of the week's 20 live requests were sent from this page, and the quotes are copied from their responses. Screenshots 1 to 6 and 8 are from that live run. Screenshot 7 is not: its responses were replayed and faked in the browser.
 
-| Scenario | Prompt | What happened | Result |
+| Scenario | Prompt | What the reply showed | Result |
 | --- | --- | --- | --- |
-| New chat A | "I am preparing for a JavaScript interview. Explain event delegation with one short example." | The list showed "Waiting for reply", then an explanation with a list example arrived (1, 2) | Pass |
-| Switch while chat A waits | "Give me one practice question on this topic, without the answer." | New chat was opened before the reply. It started blank with a new ID, and A's reply landed in A (3, 5) | Pass |
-| Ask in B about A | "Which topic did I ask about in my other chat?" | The reply said it has no access to other chats (4) | Pass |
-| Back to chat A | "Now give me a two-sentence answer to that practice question." | The transcript was intact, the ID was still `aaa9ebfe`, and the reply answered A's table question (5, 6) | Pass |
+| New chat A | "I am preparing for a JavaScript interview. Explain event delegation with one short example." | "Event delegation is a pattern where you attach **one** event listener to a parent element instead of attaching listeners to each child." The list showed "Waiting for reply" until it arrived (1, 2) | Pass |
+| Switch while chat A waits | "Give me one practice question on this topic, without the answer." | "You have an HTML table with 100 rows, and each row contains a “Delete” button." A new chat was opened before this arrived. It started blank with a new ID, and the reply landed in A (3, 5) | Pass |
+| Ask in B about A | "Which topic did I ask about in my other chat?" | "I don't have access to your other chats or any conversation history outside of this current session." (4) | Pass |
+| Back to chat A | "Now give me a two-sentence answer to that practice question." | "Attach one click listener to the `<table>` or `<tbody>`", answering A's table question. The transcript was intact (5, 6) | Pass |
 | Backend returns 502 | Faked | The error showed, no reply was added and the prompt returned to the message box (7) | Pass |
 | Refresh the page | None | The chat list was empty (8) | Pass |
 
-The live run did not record network requests. The follow-ups resolving shows the server used chat A's history. In the replayed run for screenshot 7, all three requests from one chat carried the same `conversationId`.
+The page's own `POST` requests were recorded during the live run. All three from chat A carried `conversationId` `aaa9ebfe-f72a-4f7e-a173-a30fdb0bc1a1`. Chat B's carried a different one, `2f8f3f0d-ba82-4089-ae92-48198f28a7e8`.
 
 **1. Chat A waits for its first reply.**
 
