@@ -31,7 +31,11 @@ export function useRequest(report?: (state: RequestState) => void) {
     }
   }
 
-  return { ...status, run };
+  function reset() {
+    setStatus({ busy: false, message: "", error: "" });
+  }
+
+  return { ...status, run, reset };
 }
 
 // Module level, so React calls it once when the alert appears and not on every render.

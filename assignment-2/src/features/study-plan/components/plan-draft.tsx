@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { Button } from "@/components/ui/button";
-import { RequestStatus } from "@/features/interview/components/request-status";
+import { RequestStatus } from "@/components/request-status";
 import type { PlanPreview } from "../types";
 
 type PlanDraftProps = {

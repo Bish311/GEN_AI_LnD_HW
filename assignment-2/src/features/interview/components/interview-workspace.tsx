@@ -15,7 +15,7 @@ import { requestJson } from "@/lib/api-client";
 import type { Profile } from "../types";
 import { PracticePanel } from "./practice-panel";
 import { ProfileForm } from "./profile-form";
-import { messageOf, RequestStatus, type RequestState } from "./request-status";
+import { messageOf, RequestStatus, type RequestState } from "@/components/request-status";
 import { ReviewHistory } from "./review-history";
 
 function profileName(profile: Profile): string {

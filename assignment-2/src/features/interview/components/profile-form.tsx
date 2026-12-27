@@ -11,8 +11,9 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/api-client";
+import { nonEmptyLines } from "@/lib/lines";
 import { experienceLevels, type Profile } from "../types";
-import { RequestStatus, useRequest } from "./request-status";
+import { RequestStatus, useRequest } from "@/components/request-status";
 
 type ProfileFormProps = { loading: boolean; onSaved: (profile: Profile) => void };
 
@@ -23,14 +24,10 @@ export function ProfileForm({ loading, onSaved }: ProfileFormProps) {
     event.preventDefault();
     const element = event.currentTarget;
     const form = new FormData(element);
-    const topics: string[] = [];
-    for (const line of String(form.get("topics")).split("\n")) {
-      if (line.trim()) topics.push(line.trim());
-    }
     const body = {
       role: String(form.get("role")),
       experienceLevel: String(form.get("experienceLevel")),
-      topics,
+      topics: nonEmptyLines(String(form.get("topics"))),
     };
     run("Saving the profile…", "Profile saved.", async () => {
       onSaved(await requestJson<Profile>("/api/profiles", "POST", body));

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { isoDay } from "@/lib/format";
+import { nonEmptyLines } from "@/lib/lines";
 import { proficiencies, type Goal } from "../types";
 
 export type GoalValues = Pick<
@@ -24,13 +25,9 @@ export function GoalForm({ goal, busy, onSave }: GoalFormProps) {
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const topics: string[] = [];
-    for (const line of String(form.get("topics")).split("\n")) {
-      if (line.trim()) topics.push(line.trim());
-    }
     onSave({
       subject: String(form.get("subject")),
-      topics,
+      topics: nonEmptyLines(String(form.get("topics"))),
       deadline: String(form.get("deadline")),
       hoursPerDay: Number(form.get("hoursPerDay")),
       proficiency: String(form.get("proficiency")),

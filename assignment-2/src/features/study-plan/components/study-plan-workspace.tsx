@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { messageOf, RequestStatus } from "@/features/interview/components/request-status";
+import { messageOf, RequestStatus, useRequest } from "@/components/request-status";
 import { ApiError, requestJson } from "@/lib/api-client";
 import { formatDay } from "@/lib/format";
 import type { Goal, PlanPreview, SavedPlan } from "../types";
@@ -20,7 +20,7 @@ import { SavedPlans } from "./saved-plans";
 
 type Area = "goal" | "draft";
 
-const idle = { area: "goal" as Area, busy: false, message: "", error: "" };
+const quiet = { message: "", error: "" };
 
 // Scrolls only as far as needed, so the message under the heading stays on screen.
 function focusHeading(heading: HTMLHeadingElement | null) {
@@ -39,8 +39,8 @@ export function StudyPlanWorkspace() {
   const [preview, setPreview] = useState<PlanPreview>();
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [request, setRequest] = useState(idle);
-  const running = useRef(false);
+  const request = useRequest();
+  const [area, setArea] = useState<Area>("goal");
   const goalHeading = useRef<HTMLHeadingElement>(null);
   const draftHeading = useRef<HTMLHeadingElement>(null);
   const goal = goals.find((item) => item._id === goalId);
@@ -57,29 +57,22 @@ export function StudyPlanWorkspace() {
       .finally(() => setLoading(false));
   }, []);
 
-  // State updates land after a re-render, so only the ref can stop a double-click.
-  async function run(area: Area, progress: string, done: string, work: () => Promise<void>) {
-    if (running.current) return;
-    running.current = true;
-    setRequest({ area, busy: true, message: progress, error: "" });
-    try {
-      await work();
-      setRequest({ area, busy: false, message: done, error: "" });
-    } catch (caught) {
-      setRequest({ area, busy: false, message: "", error: messageOf(caught) });
-    } finally {
-      running.current = false;
-    }
+  // Both forms share one lock; the area says which of them shows the status.
+  function run(target: Area, progress: string, done: string, work: () => Promise<void>) {
+    request.run(progress, done, () => {
+      setArea(target);
+      return work();
+    });
   }
 
-  function statusFor(area: Area) {
-    return request.area === area ? request : idle;
+  function statusFor(target: Area) {
+    return area === target ? request : quiet;
   }
 
   function chooseGoal(id: string) {
     setGoalId(id);
     setPreview(undefined);
-    setRequest(idle);
+    request.reset();
   }
 
   function saveGoal(values: GoalValues) {

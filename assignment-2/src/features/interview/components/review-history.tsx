@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { requestJson } from "@/lib/api-client";
 import { formatSavedDate } from "@/lib/format";
 import type { Review } from "../types";
-import { messageOf, RequestStatus } from "./request-status";
+import { messageOf, RequestStatus } from "@/components/request-status";
 
 // Mounted only while its tab is open, so each visit reads the database again.
 export function ReviewHistory({ profileId }: { profileId: string }) {

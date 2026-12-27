@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { requestJson } from "@/lib/api-client";
 import type { Questions, Review } from "../types";
-import { RequestStatus, useRequest, type RequestState } from "./request-status";
+import { RequestStatus, useRequest, type RequestState } from "@/components/request-status";
 
 type PracticePanelProps = { profileId: string; onReview: (state: RequestState) => void };
 
