@@ -197,6 +197,18 @@ describe("chatReducer", () => {
     expect(state.notices).toEqual(["New reply in Explain closures", "Reply in Explain promises: Reply for B"]);
   });
 
+  it("strips Markdown marks from the announced reply, not from the title", () => {
+    const state = run([
+      { type: "created", id: "a" },
+      { type: "drafted", id: "a", draft: "Why does ```js use **kwargs**?" },
+      { type: "sent", id: "a" },
+      { type: "answered", id: "a", response: "### Short answer\n\nIt is a **name**." },
+    ]);
+
+    expect(state.notices).toEqual(["Reply in Why does ```js use **kwargs**?: Short answer\n\nIt is a name."]);
+    expect(state.chats.a.messages?.[1].content).toBe("### Short answer\n\nIt is a **name**.");
+  });
+
   it("announces a failure only for a chat that is not on screen", () => {
     const state = run([
       ...bothPending,

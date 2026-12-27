@@ -29,7 +29,7 @@ export function ChatList({ state, markUnsaved, onSelect }: ChatListProps) {
             >
               <span className="truncate">{chat.title}</span>
               {(unsaved || waiting || failed) && (
-                <span className="flex flex-wrap gap-x-3 text-xs font-normal">
+                <span className="flex flex-wrap gap-x-3 text-[0.8125rem] font-normal">
                   {unsaved && <span>Not saved</span>}
                   {waiting && <span>Waiting for reply</span>}
                   {failed && <span className="text-destructive">Failed</span>}

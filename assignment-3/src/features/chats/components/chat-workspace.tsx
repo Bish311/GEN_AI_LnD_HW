@@ -3,7 +3,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { withoutMarkdown } from "@/lib/without-markdown";
 import { fetchConversations, fetchMessages, sendPrompt } from "../chat-api";
 import { chatReducer, emptyChatState } from "../chat-state";
 import { ChatComposer } from "./chat-composer";
@@ -33,6 +32,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
   if (savedChats) emptyText = "Choose a saved chat, or start a new one.";
   if (nothingSaved) emptyText = "Start a new chat to ask the tutor a question.";
   if (list.error !== null) emptyText = "Start a new chat, or retry loading the saved ones.";
+  if (listLoading) emptyText = "";
 
   useEffect(() => {
     if (!savedChats) return;
@@ -95,14 +95,14 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <div className="flex shrink-0 flex-col gap-2 border-b p-3 md:gap-3 md:p-4 md:min-h-0 md:w-64 md:overflow-y-auto md:border-r md:border-b-0">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:grid-cols-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 md:flex-col md:flex-nowrap md:items-stretch md:justify-start">
           <h1 className="text-2xl font-medium md:text-[1.75rem] md:leading-tight">{title}</h1>
-          <p className="col-span-2 text-[0.8125rem] text-muted-foreground md:col-span-1 md:text-sm">{note}</p>
+          <p className="order-last w-full text-[0.8125rem] text-muted-foreground md:order-none md:text-sm">{note}</p>
           {/* Send is the main action once a chat is open, so only one button is filled. */}
           <Button
             ref={newChatButton}
             variant={active && active.loadError === null ? "outline" : "default"}
-            className="col-start-2 row-start-1 h-10 px-4 md:col-start-auto md:row-start-auto md:mt-3"
+            className="h-10 px-4 md:mt-3"
             onClick={createChat}
           >
             New chat
@@ -129,7 +129,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
         ref={currentChat}
         tabIndex={-1}
         aria-label="Current chat"
-        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto focus-visible:-outline-offset-2"
+        className="flex min-h-0 min-w-0 flex-1 flex-col focus-visible:-outline-offset-2 fit:overflow-y-auto"
       >
         {active && (
           <header className="reading-band shrink-0 border-b">
@@ -172,25 +172,27 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
                 </div>
               </div>
             )}
-            {active.error !== null && (
-              <div className="reading-band shrink-0">
-                <div className="reading-column pb-3">
-                  <Alert variant="destructive">
-                    <p className="font-semibold">Your last message got no reply.</p>
-                    <p className="max-h-32 overflow-y-auto whitespace-pre-wrap wrap-anywhere">{active.error}</p>
-                  </Alert>
-                </div>
-              </div>
-            )}
             {active.messages !== null && (
-              <ChatComposer
-                key={active.id}
-                draft={active.draft}
-                pending={active.pendingPrompt !== null}
-                focusOnMount={active.id === createdId}
-                onDraft={(draft) => dispatch({ type: "drafted", id: active.id, draft })}
-                onSend={send}
-              />
+              <div className="bg-background pin:sticky pin:bottom-0">
+                {active.error !== null && (
+                  <div className="reading-band">
+                    <div className="reading-column py-3">
+                      <Alert variant="destructive">
+                        <p className="font-semibold">Your last message got no reply.</p>
+                        <p className="max-h-32 overflow-y-auto whitespace-pre-wrap wrap-anywhere">{active.error}</p>
+                      </Alert>
+                    </div>
+                  </div>
+                )}
+                <ChatComposer
+                  key={active.id}
+                  draft={active.draft}
+                  pending={active.pendingPrompt !== null}
+                  focusOnMount={active.id === createdId}
+                  onDraft={(draft) => dispatch({ type: "drafted", id: active.id, draft })}
+                  onSend={send}
+                />
+              </div>
             )}
           </>
         ) : (
@@ -202,7 +204,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
 
       <ul aria-live="polite" className="sr-only">
         {state.notices.map((notice, index) => (
-          <li key={index}>{withoutMarkdown(notice)}</li>
+          <li key={index}>{notice}</li>
         ))}
       </ul>
     </div>

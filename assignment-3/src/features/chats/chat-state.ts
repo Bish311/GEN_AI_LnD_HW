@@ -1,5 +1,6 @@
 import type { StoredMessage } from "@/features/tutor/turn";
 import { cutText, savedTitleLength } from "@/lib/cut-text";
+import { withoutMarkdown } from "@/lib/without-markdown";
 
 export type Chat = {
   id: string;
@@ -82,7 +83,8 @@ function updateChat(chat: Chat, action: Exclude<ChatAction, { type: "created" | 
 function addNotice(notices: string[], chat: Chat, action: ChatAction, onScreen: boolean): string[] {
   if (action.type === "sent") return [];
   if (action.type === "answered") {
-    return [...notices, onScreen ? `Reply in ${chat.title}: ${action.response}` : `New reply in ${chat.title}`];
+    const reply = withoutMarkdown(action.response);
+    return [...notices, onScreen ? `Reply in ${chat.title}: ${reply}` : `New reply in ${chat.title}`];
   }
   // A failure on screen is already announced by its alert.
   if (action.type === "failed" && !onScreen) return [...notices, `Message failed in ${chat.title}`];

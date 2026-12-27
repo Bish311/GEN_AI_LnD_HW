@@ -12,6 +12,13 @@
   }
 }
 
+/* Windows tall enough to keep the message box pinned to the bottom. */
+@custom-variant pin {
+  @media (min-height: 30rem) {
+    @slot;
+  }
+}
+
 /* Every band beside the transcript reserves its scrollbar space too, so the columns line up. */
 @utility reading-band {
   overflow-y: auto;

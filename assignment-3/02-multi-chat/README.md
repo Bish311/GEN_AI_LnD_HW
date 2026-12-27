@@ -11,7 +11,7 @@ A page at `/chats` that keeps several tutor conversations apart. It uses the Map
 - A reply goes to the chat that asked for it, using the ID captured at send time, even if another chat is on screen.
 - Unsent text stays with its chat when you switch.
 - A failed request adds no message. The page shows the error and puts the prompt back in the message box. If you have typed something new meanwhile, that text stays and the error shows the unsent prompt until you send again.
-- The chat list marks chats as "Waiting" or "Failed".
+- The chat list marks chats as "Waiting for reply" or "Failed".
 
 ## Run it
 
