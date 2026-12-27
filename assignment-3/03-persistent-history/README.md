@@ -1,0 +1,117 @@
+# Persistent conversation history
+
+The tutor's Map memory is lost when the server restarts. This task stores each conversation in MongoDB, so a chat can continue after a restart and be read back by its ID.
+
+The Map route from [the memory tutor](../01-memory-tutor/README.md) is still there for comparison. It and this route do not share history.
+
+## Collections
+
+| Collection | Fields |
+| --- | --- |
+| `conversations` | `_id` (the conversation ID, a string), `title` (first 100 characters of the first prompt), `createdAt`, `updatedAt` |
+| `messages` | `_id` (ObjectId), `conversationId` (string), `role` (`user` or `assistant`), `content`, `createdAt`, `updatedAt` |
+
+`messages` has a compound index on `{ conversationId: 1, createdAt: 1, _id: 1 }`, which serves both the filter and the sort of a history read. `conversationId` is a reference by convention only: MongoDB does not enforce it.
+
+Code: the models and every query are in `src/features/history/`. The route files under `src/app/api/` validate input and connect those to the model call.
+
+## API
+
+```
+POST /api/ai/chat
+{ "conversationId": "chat-1", "prompt": "Explain closures with a small example." }
+
+200 { "conversationId": "chat-1", "response": "..." }
+```
+
+```
+GET /api/conversations
+
+200 [ { "id": "chat-1", "title": "Explain closures with a small example.", "updatedAt": "2026-01-01T10:00:00.000Z" } ]
+```
+
+The list is ordered by latest activity first.
+
+```
+GET /api/conversations/chat-1/messages
+
+200 { "conversationId": "chat-1", "messages": [ { "role": "user", "content": "..." }, { "role": "assistant", "content": "..." } ] }
+```
+
+Messages are in the order they were written: by `createdAt`, then by `_id` when two share a timestamp.
+
+- `conversationId`: 1 to 100 letters, digits, hyphens or underscores.
+- `prompt`: a string that is not blank, at most 4,000 characters after trimming.
+- `400 { "error": "..." }`: invalid body, ID or prompt. The model is not called.
+- `404 { "error": "..." }`: no conversation has this ID (messages route).
+- `502 { "error": "..." }`: the provider failed, took over 90 seconds, or returned an empty or partial reply. Nothing is stored.
+- `500 { "error": "..." }`: the database or another part of the server failed.
+
+The two `GET` routes never call the model.
+
+## From records to model messages
+
+On each `POST` the server, in this order:
+
+1. Validates the body.
+2. Connects to the database. If this fails, the model is not called.
+3. Finds the messages whose `conversationId` matches, sorted by `createdAt` then `_id`, as plain objects.
+4. Keeps only `role` and `content` from each.
+5. Sends the system prompt, those messages and the current prompt to the model.
+6. After a usable reply, stores the turn and only then answers.
+
+The title is set by an insert-only update (`$setOnInsert`), so later turns move `updatedAt` but keep the first title. The cut never splits an emoji or other combined character.
+
+## When a write fails midway
+
+A turn is written in two steps: the conversation is created or touched, then the prompt and the reply are inserted. The two steps are not one transaction, so a failure between them is possible.
+
+| What fails | What is left | What the client sees |
+| --- | --- | --- |
+| The conversation update | Nothing new | 500 |
+| The message insert, first turn | A conversation with no messages. It is listed, and its messages route gives 200 with an empty list | 500 |
+| The message insert, later turn | Old messages only, but `updatedAt` has moved | 500 |
+| The insert stops between the two messages | The prompt without its reply. It is sent to the model as history on the next turn | 500 |
+
+In every case the reply is discarded and the model call is already paid for. Nothing reports success. Sending the prompt again is safe in the first three rows; in the last, the history then holds that prompt twice.
+
+## Run it
+
+From `assignment-3/`:
+
+1. `npm install`
+2. `docker compose up -d` starts MongoDB on `127.0.0.1:27018`.
+3. Copy `.env.example` to `.env.local`, set `OPENROUTER_API_KEY`, and check that `MONGODB_URI` points at that database.
+4. `npm run dev`, which serves port 3020.
+5. Send the requests in [requests.http](requests.http). Each valid `POST` is a real model call.
+
+Use synthetic data only. `npm test` uses a fake model and an in-memory MongoDB, so it needs no key and no Docker.
+
+## Scenarios
+
+The results are what the application guarantees. What the model says is not guaranteed.
+
+| Scenario | Expected result |
+| --- | --- |
+| Fresh ID, successful first turn | One conversation and two message documents |
+| Second turn with the same ID | Same title, four message documents, later `updatedAt` |
+| Restart the server and reuse the ID | The stored turns are sent to the model |
+| Send a different ID | Nothing from the first conversation is sent |
+| List conversations | Correct titles, latest activity first |
+| Read an existing conversation | Its messages in order |
+| Read an unknown conversation | 404 |
+| Provider failure | 502 and no new documents |
+| Database unavailable | 500, never a success |
+| Missing ID, empty prompt or invalid ID | 400, no model call |
+
+Automated tests cover these in `src/app/api/ai/chat/persistent-chat.test.ts` and `src/app/api/conversations/conversations.test.ts`. The restart test disconnects Mongoose and reconnects to the same database.
+
+## Limits
+
+**An ID is not ownership.** Anyone who can reach the server can list every conversation, read it, and continue it. Real use needs a signed-in user and an ownership check on all three routes.
+
+**Simultaneous turns in one conversation do not see each other.** Both read the same history, both are stored, and their order is the order the writes arrived.
+
+**Context grows without limit.** Every stored turn is sent again, so cost and latency rise until the model's context limit is reached. The conversation list is not paged either.
+
+**A failed write can leave the list stale.** A conversation can show as recently updated, or exist with no messages, when its turn was not stored.

@@ -1,0 +1,59 @@
+# Start MongoDB with `docker compose up -d`, then `npm run dev`. Each valid POST below is a real model call.
+@base = http://localhost:3020/api
+
+### First turn: creates one conversation and two messages
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "conversationId": "saved-a", "prompt": "My preferred language is JavaScript." }
+
+### Second turn: same title, four messages
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "conversationId": "saved-a", "prompt": "Which language do I prefer?" }
+
+### Restart: stop the server, start it again, then send this. The history is still used.
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "conversationId": "saved-a", "prompt": "Show a closure example in that language." }
+
+### A different ID gets none of that history
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "conversationId": "saved-b", "prompt": "Which language do I prefer?" }
+
+### List conversations, latest activity first
+GET {{base}}/conversations
+
+### Read one conversation, oldest message first
+GET {{base}}/conversations/saved-a/messages
+
+### Unknown conversation (404)
+GET {{base}}/conversations/never-used/messages
+
+### Invalid ID (400)
+GET {{base}}/conversations/a%20b/messages
+
+### Missing ID (400, no model call)
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "prompt": "Hello" }
+
+### Empty prompt (400, no model call)
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "conversationId": "saved-a", "prompt": "" }
+
+### Provider failure (502, nothing stored): set OPENROUTER_MODEL to a name that does not exist, restart, then send this
+POST {{base}}/ai/chat
+Content-Type: application/json
+
+{ "conversationId": "saved-c", "prompt": "Hello" }
+
+### Database unavailable (500, no model call): run `docker compose stop`, then send this
+GET {{base}}/conversations
