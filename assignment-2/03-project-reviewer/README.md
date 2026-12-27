@@ -88,7 +88,7 @@ person reads and approves every draft.
 
 ## Live results
 
-Run on 2026-12-27 over HTTP against `nvidia/nemotron-3.5-super-vl:free`: 3 of the week's 12 live model requests, one draft for each of three submissions to the rubric "Notes API" (Functionality, Validation, Error handling, Code organization). Quotes are copied from the responses, except the approved text, which a person wrote. Pass or fail is judged against the brief's acceptance tests. Numbers in brackets point to the screenshots below.
+Run on 2026-12-27 over HTTP against `nvidia/nemotron-3.5-super-vl:free`: 3 of the week's 12 live model requests, one draft for each of three submissions to the rubric "Notes API" (Functionality, Validation, Error handling, Code organization). Quotes are copied from the responses, except the approved text. That was written in advance, and the approval was sent over HTTP by the test script, not clicked on the page. Pass or fail is judged against the brief's acceptance tests. Numbers in brackets point to the screenshots below.
 
 | Scenario | Input | What the response showed | Result |
 | --- | --- | --- | --- |

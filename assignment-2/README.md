@@ -84,7 +84,7 @@ A model call is given 90 seconds and is not retried. A failed call answers 502.
 
 ## Server check
 
-The behaviour tables in the assignment READMEs come from a production build (`next start`) with a
+The Server check tables in the assignment READMEs come from a production build (`next start`) with a
 throwaway in-memory MongoDB and the model replaced by a stub that returns canned text. No model was
 called, so they say nothing about the quality of a reply.
 
