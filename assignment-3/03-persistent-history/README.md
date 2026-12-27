@@ -121,6 +121,58 @@ The results are what the application guarantees. What the model says is not guar
 
 Automated tests cover these in `src/app/api/ai/chat/persistent-chat.test.ts` and `src/app/api/conversations/conversations.test.ts`. The restart test disconnects Mongoose and reconnects to the same database.
 
+## Live results
+
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP, with the Docker database. The quotes are copied from the responses. The screenshots show the records from that run, read back from the database by `/history` with no model call.
+
+| Scenario | Prompt or request | What the response showed | Result |
+| --- | --- | --- | --- |
+| First turn, `saved-a` | "My preferred language is JavaScript." | "Got it—I'll use JavaScript for examples and explanations going forward." | Pass |
+| Second turn, same ID | "Which language do I prefer?" | "your preferred language is **JavaScript**. You mentioned that in your first message." | Pass |
+| Same ID after a server restart | "Show a small closure example in that language." | "Here's a small closure example in JavaScript:" | Pass: stored history was used |
+| First turn, another ID, `saved-b` | "Which language do I prefer?" | "I don’t have access to any previous conversation history, so I can’t tell which language you prefer." | Pass: one conversation, two messages, nothing from `saved-a` |
+| List conversations | `GET /api/conversations` | `saved-b` before `saved-a`, each titled with its first prompt | Pass |
+| Read a conversation | `GET /api/conversations/saved-a/messages` | Six messages in the order written | Pass |
+| Read an unknown ID | `GET /api/conversations/never-used/messages` | 404, `{"error":"Conversation not found"}` | Pass |
+
+Provider failure (502) and an unavailable database (500) were not part of the live run. The automated tests and the server check below cover them.
+
+### Records
+
+The database held 2 conversation documents and 8 message documents: 6 for `saved-a` and 2 for `saved-b`. After three turns, `saved-a` kept its first title and `createdAt`, and `updatedAt` had moved.
+
+Both conversations, and the first two messages of `saved-a`. `[…]` marks text cut here; `__v` is left out.
+
+```
+conversations
+{ _id: "saved-a", title: "My preferred language is JavaScript.",
+  createdAt: "2026-12-27T03:46:45.692Z", updatedAt: "2026-12-27T03:47:02.769Z" }
+{ _id: "saved-b", title: "Which language do I prefer?",
+  createdAt: "2026-12-27T03:47:11.887Z", updatedAt: "2026-12-27T03:47:11.887Z" }
+
+messages
+{ _id: "6b308a253d7be2ec880313c8", conversationId: "saved-a", role: "user",
+  content: "My preferred language is JavaScript.",
+  createdAt: "2026-12-27T03:46:45.704Z", updatedAt: "2026-12-27T03:46:45.704Z" }
+{ _id: "6b308a253d7be2ec880313c9", conversationId: "saved-a", role: "assistant",
+  content: "Got it—I'll use JavaScript for examples and explanations going forward. […]",
+  createdAt: "2026-12-27T03:46:45.705Z", updatedAt: "2026-12-27T03:46:45.705Z" }
+```
+
+### Screenshots
+
+**The start of `saved-a`, loaded from the database.**
+
+![Saved history with two chats listed and the first prompt and reply of saved-a](screenshots/01-history-start.png)
+
+**Its last question, asked after the restart.**
+
+![The request for a closure example "in that language", answered with JavaScript code](screenshots/02-history-last-question.png)
+
+**The same view at 375 px wide.**
+
+![Saved history on a 375 px screen: chat list above the transcript and message box, with no sideways scroll](screenshots/03-history-375px.png)
+
 ## Server check (stubbed model)
 
 Run on the real app under both `next dev` and `next start`, against a **stubbed model**: no request reached a model provider. The stub replies with the messages it received, so these results show what the code sends and stores, not what a model would answer. The database was a throwaway MongoDB started by `mongodb-memory-server`, not the Docker one. Every row passed in both modes.

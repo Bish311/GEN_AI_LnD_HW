@@ -68,6 +68,27 @@ The "code" column is what the application guarantees. What the model says is not
 
 Automated tests cover these code results, except the restart, which follows from the history living only in process memory.
 
+## Live results
+
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`, over HTTP (this task has no page). The quotes are copied from the responses. Pass or fail is judged against the brief's acceptance tests.
+
+| Scenario | Prompt | What the reply showed | Result |
+| --- | --- | --- | --- |
+| Stateless: state a language | "My preferred language is JavaScript." | "Got it—I'll use JavaScript for any examples and explanations." | Pass |
+| Stateless: follow-up | "Which language do I prefer?" | "I don't have any conversation history available to me, so I don't know which language you prefer." | Pass: no memory |
+| Shared array: chat A states | "My preferred language is JavaScript." | "Got it—I'll keep JavaScript in mind as we work together." | Pass |
+| Shared array: chat B asks | "Which language do I prefer?" | "You prefer JavaScript. You mentioned that in your previous message." | Pass: shows the leak between chats |
+| Map: chat A states, asks for an example | "My preferred language is JavaScript. I am a beginner. Explain closures with one small example." | "A **closure** is when a function remembers variables from the place where it was created" | Pass |
+| Map: chat B states | "My preferred language is Python." | "Got it—I'll use Python for any examples or explanations going forward." | Pass |
+| Map: chat A recalls | "Which language do I prefer?" | "You prefer **JavaScript**. You mentioned that in your first message." | Pass |
+| Map: chat B recalls | "Which language do I prefer?" | "You prefer Python. You mentioned that in your previous message." | Pass: nothing from chat A |
+| Map: chat A follow-up | "Simplify the previous example." | "Here is a simpler version:", then a shorter `makeCounter` | Pass: uses the earlier reply |
+| Chat A after `DELETE` (204) | "Which language do I prefer?" | "I don't have any previous conversation history available, so I don't know which language you prefer." | Pass |
+| Chat B after clearing chat A | "Which language do I prefer?" | "You prefer Python. You told me that in your first message." | Pass |
+| Chat B after a server restart | "Which language do I prefer?" | "I don't have any previous conversation history available to me, so I don't know which language you prefer." | Pass |
+
+The other two acceptance tests, invalid input (400) and model failure (502, history unchanged), were not part of the live run. The automated tests and the server check below cover them.
+
 ## Trace
 
 `npm run trace` runs the real message builder and memory modules with a fake model, and prints what the model would receive.

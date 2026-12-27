@@ -29,7 +29,54 @@ From `assignment-3/`, follow the setup in the [memory tutor README](../01-memory
 | Backend returns 502 | An error appears and no assistant reply is shown |
 | Refresh the page | The chat list is empty. Nothing claims to be saved |
 
-`src/features/chats/chat-state.test.ts` covers the state rules. The network and keyboard behaviour was checked in a browser with intercepted responses, so no model was called.
+`src/features/chats/chat-state.test.ts` covers the state rules. The network and keyboard behaviour was checked in a browser with intercepted responses, so no model was called. The live run is below.
+
+## Live results
+
+Run on 2026-12-27 against `nvidia/nemotron-3.5-super-vl:free`. Screenshots 1 to 6 and 8 are from the live run of the page. Screenshot 7 is not: its responses were replayed and faked in the browser. The replies on the page were not logged, so the table describes them without quoting. HTTP replies from the same route are quoted in the [memory tutor results](../01-memory-tutor/README.md#live-results).
+
+| Scenario | Prompt | What happened | Result |
+| --- | --- | --- | --- |
+| New chat A | "I am preparing for a JavaScript interview. Explain event delegation with one short example." | The list showed "Waiting for reply", then an explanation with a list example arrived (1, 2) | Pass |
+| Switch while chat A waits | "Give me one practice question on this topic, without the answer." | New chat was opened before the reply. It started blank with a new ID, and A's reply landed in A (3, 5) | Pass |
+| Ask in B about A | "Which topic did I ask about in my other chat?" | The reply said it has no access to other chats (4) | Pass |
+| Back to chat A | "Now give me a two-sentence answer to that practice question." | The transcript was intact, the ID was still `aaa9ebfe`, and the reply answered A's table question (5, 6) | Pass |
+| Backend returns 502 | Faked | The error showed, no reply was added and the prompt returned to the message box (7) | Pass |
+| Refresh the page | None | The chat list was empty (8) | Pass |
+
+The live run did not record network requests. The follow-ups resolving shows the server used chat A's history. In the replayed run for screenshot 7, all three requests from one chat carried the same `conversationId`.
+
+**1. Chat A waits for its first reply.**
+
+![Chat A with its first question, "Waiting for the tutor to reply" under it and "Waiting for reply" in the chat list](screenshots/01-waiting-for-reply.png)
+
+**2. Chat A's first reply.**
+
+![Chat A, ID aaa9ebfe, with an explanation of event delegation and the start of an HTML example](screenshots/02-chat-a-first-reply.png)
+
+**3. A new chat while chat A still waits.**
+
+![Empty chat B, ID 2f8f3f0d, while chat A in the list reads "Waiting for reply"](screenshots/03-new-chat-while-a-waits.png)
+
+**4. Chat B gets none of chat A.**
+
+![Chat B asks which topic was discussed in the other chat, and the reply says it has no access to other chats](screenshots/04-chat-b-cannot-see-chat-a.png)
+
+**5. Back in chat A.** The reply to the second prompt arrived while chat B was open.
+
+![Chat A again, ID aaa9ebfe, showing the practice question about a table with 100 delete buttons](screenshots/05-back-to-chat-a.png)
+
+**6. Chat A's follow-up uses its own history.**
+
+![Chat A answers its practice question in two sentences about one click listener on the table](screenshots/06-chat-a-follow-up.png)
+
+**7. A failed request.** Replayed and faked: the two replies are saved ones from the live run over HTTP, and the browser answered the third request with the route's own 502 body. No model was called.
+
+![A chat marked "Failed", with the error "The model service did not return a usable reply. Try again." and the unsent prompt back in the message box](screenshots/07-failed-request.png)
+
+**8. After a refresh.**
+
+![The Chats page after a refresh, with no chats listed](screenshots/08-after-refresh.png)
 
 ## Server check (stubbed model)
 

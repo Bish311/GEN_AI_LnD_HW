@@ -12,6 +12,10 @@ A language model remembers nothing between calls. This app adds memory itself: i
 
 `/` redirects to `/chats`. Request and response shapes, scenarios and check results are in each assignment's README.
 
+## Live results
+
+Run on 2026-12-27 with `nvidia/nemotron-3.5-super-vl:free`, 20 live model requests in all. Results: [01](01-memory-tutor/README.md#live-results), [02](02-multi-chat/README.md#live-results), [03](03-persistent-history/README.md#live-results).
+
 ## Setup
 
 The dev tools ask for Node.js 22.18 or later in the 22 line, or Node.js 24. Docker is needed only for assignment 03. Run these from `assignment-3/`:
