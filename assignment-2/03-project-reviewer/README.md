@@ -107,6 +107,6 @@ writes.
 | `requests.http`, all requests in order | 16 of 16 returned the expected status |
 
 In the concurrent runs the approval was the first request to touch the database, so the unique index
-did not exist yet when it arrived.
+did not exist yet when it arrived. Approval built it before writing anything.
 
 The [week README](../README.md#server-check) has the shared notes.
