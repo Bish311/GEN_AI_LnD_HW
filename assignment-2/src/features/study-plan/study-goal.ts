@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
+import { proficiencies } from "./types";
 
-export const proficiencies = ["Beginner", "Intermediate", "Advanced"] as const;
 export const goalStatuses = ["active", "completed"] as const;
 
 const studyGoalSchema = new mongoose.Schema(

@@ -69,3 +69,9 @@
     @apply font-sans;
   }
 }
+
+/* Buttons stay focusable during a request, so :disabled never matches them. */
+[data-slot="button"][data-disabled] {
+  cursor: default;
+  opacity: 0.5;
+}

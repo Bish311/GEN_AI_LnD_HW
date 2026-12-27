@@ -1,10 +1,11 @@
 import { HttpError } from "@/lib/errors";
 import { requireText, requireTextList } from "@/lib/validate";
-import { goalStatuses, proficiencies } from "./study-goal";
+import { goalStatuses } from "./study-goal";
+import { proficiencies } from "./types";
 
 const isoDate = /^(\d{4}-\d{2}-\d{2})(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/;
 
-function requireDate(value: unknown, field: string): Date {
+export function requireDate(value: unknown, field: string): Date {
   const match = typeof value === "string" ? isoDate.exec(value) : null;
   if (match) {
     const [text, day] = match;
