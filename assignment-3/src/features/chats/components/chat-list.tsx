@@ -5,9 +5,15 @@ type ChatListProps = { state: ChatState; markUnsaved: boolean; onSelect: (id: st
 
 export function ChatList({ state, markUnsaved, onSelect }: ChatListProps) {
   return (
-    <ul aria-label="Your chats" className="flex max-h-36 flex-col gap-1 overflow-y-auto p-1 lg:max-h-none">
+    <ul
+      aria-label="Your chats"
+      className="-mx-3 flex max-h-27 flex-col gap-0.5 overflow-y-auto p-1 md:max-h-none md:min-h-24 md:flex-1"
+    >
       {state.order.map((id) => {
         const chat = state.chats[id];
+        const unsaved = markUnsaved && !chat.saved;
+        const waiting = chat.pendingPrompt !== null;
+        const failed = chat.error !== null;
         return (
           <li key={id}>
             <button
@@ -15,15 +21,20 @@ export function ChatList({ state, markUnsaved, onSelect }: ChatListProps) {
               aria-current={id === state.activeId ? "true" : undefined}
               onClick={() => onSelect(id)}
               className={cn(
-                "flex w-full items-baseline justify-between gap-2 rounded-md px-3 py-2.5 text-left text-sm",
-                "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                id === state.activeId ? "bg-muted font-semibold" : "hover:bg-muted",
+                "flex w-full flex-col rounded-md px-2 py-2 text-left text-sm transition-colors",
+                id === state.activeId
+                  ? "bg-secondary font-semibold text-foreground"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground",
               )}
             >
-              <span className="min-w-0 flex-1 truncate">{chat.title}</span>
-              {markUnsaved && !chat.saved && <span className="shrink-0 text-muted-foreground">Not saved</span>}
-              {chat.pendingPrompt !== null && <span className="shrink-0 text-muted-foreground">Waiting</span>}
-              {chat.error !== null && <span className="shrink-0 text-destructive">Failed</span>}
+              <span className="truncate">{chat.title}</span>
+              {(unsaved || waiting || failed) && (
+                <span className="flex flex-wrap gap-x-3 text-xs font-normal">
+                  {unsaved && <span>Not saved</span>}
+                  {waiting && <span>Waiting for reply</span>}
+                  {failed && <span className="text-destructive">Failed</span>}
+                </span>
+              )}
             </button>
           </li>
         );

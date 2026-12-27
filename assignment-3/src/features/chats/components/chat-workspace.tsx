@@ -16,9 +16,9 @@ function errorText(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-type ChatWorkspaceProps = { endpoint: string; savedChats?: boolean };
+type ChatWorkspaceProps = { title: string; note: string; endpoint: string; savedChats?: boolean };
 
-export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspaceProps) {
+export function ChatWorkspace({ title, note, endpoint, savedChats = false }: ChatWorkspaceProps) {
   const [state, dispatch] = useReducer(chatReducer, emptyChatState);
   const [list, setList] = useState<{ loaded: boolean; error: string | null }>({ loaded: false, error: null });
   const [listAttempt, setListAttempt] = useState(0);
@@ -32,6 +32,7 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
   let emptyText = "No chats yet. Start one to ask the tutor a question.";
   if (savedChats) emptyText = "Choose a saved chat, or start a new one.";
   if (nothingSaved) emptyText = "Start a new chat to ask the tutor a question.";
+  if (list.error !== null) emptyText = "Start a new chat, or retry loading the saved ones.";
 
   useEffect(() => {
     if (!savedChats) return;
@@ -92,13 +93,23 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-2 rounded-md border bg-card p-2">
-        <Button ref={newChatButton} className="h-10" onClick={createChat}>
-          New chat
-        </Button>
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <div className="flex shrink-0 flex-col gap-2 border-b p-3 md:gap-3 md:p-4 md:min-h-0 md:w-64 md:overflow-y-auto md:border-r md:border-b-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 md:grid-cols-1">
+          <h1 className="text-2xl font-medium md:text-[1.75rem] md:leading-tight">{title}</h1>
+          <p className="col-span-2 text-[0.8125rem] text-muted-foreground md:col-span-1 md:text-sm">{note}</p>
+          {/* Send is the main action once a chat is open, so only one button is filled. */}
+          <Button
+            ref={newChatButton}
+            variant={active && active.loadError === null ? "outline" : "default"}
+            className="col-start-2 row-start-1 h-10 px-4 md:col-start-auto md:row-start-auto md:mt-3"
+            onClick={createChat}
+          >
+            New chat
+          </Button>
+        </div>
         {savedChats && (
-          <p role="status" className="px-3 py-1 text-sm text-muted-foreground empty:absolute">
+          <p role="status" className="text-sm text-muted-foreground empty:absolute">
             {listLoading && "Loading saved chats"}
             {nothingSaved && "No saved chats yet"}
           </p>
@@ -106,7 +117,7 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
         {list.error !== null && (
           <Alert variant="destructive">
             <p className="wrap-anywhere">Saved chats did not load. {list.error}</p>
-            <Button variant="outline" className="mt-2 h-10 text-foreground" onClick={retryList}>
+            <Button variant="outline" className="mt-2 h-10 w-fit px-4 text-foreground" onClick={retryList}>
               Retry
             </Button>
           </Alert>
@@ -118,37 +129,58 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
         ref={currentChat}
         tabIndex={-1}
         aria-label="Current chat"
-        className="min-w-0 rounded-md border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto focus-visible:-outline-offset-2"
       >
-        <p role="status" className="p-4 text-muted-foreground empty:absolute empty:p-0">
-          {active?.messages === null && active.loadError === null && "Loading messages"}
-        </p>
-        {active ? (
-          <>
-            <header className="flex flex-wrap items-baseline justify-between gap-x-4 border-b px-4 py-3">
-              <h2 className="min-w-0 font-semibold wrap-anywhere">{active.title}</h2>
-              <p className="text-sm text-muted-foreground">
-                Conversation ID <span className="font-mono">{active.id.slice(0, 8)}</span>
+        {active && (
+          <header className="reading-band shrink-0 border-b">
+            <div className="reading-column py-2 md:py-4">
+              <h2 title={active.title} className="font-semibold wrap-anywhere max-md:line-clamp-1">
+                {active.title}
+              </h2>
+              <p className="text-[0.8125rem] text-muted-foreground wrap-anywhere">
+                Conversation ID {active.id.slice(0, 8)}
               </p>
               {savedChats && !active.saved && (
-                <p className="w-full text-sm text-muted-foreground">
+                <p className="text-[0.8125rem] text-muted-foreground">
                   Not saved yet. This chat is saved after its first reply.
                 </p>
               )}
-            </header>
+            </div>
+          </header>
+        )}
+        <div className="reading-band shrink-0">
+          <p role="status" className="reading-column pt-6 text-muted-foreground empty:absolute empty:p-0">
+            {active?.messages === null && active.loadError === null && "Loading messages"}
+          </p>
+        </div>
+        {active ? (
+          <>
             {active.messages !== null && <ChatTranscript chat={active} messages={active.messages} />}
             {active.loadError !== null && (
-              <Alert variant="destructive" className="m-4 w-auto">
-                <p className="wrap-anywhere">Messages did not load. {active.loadError}</p>
-                <Button variant="outline" className="mt-2 h-10 w-fit text-foreground" onClick={() => retryOpen(active.id)}>
-                  Retry
-                </Button>
-              </Alert>
+              <div className="reading-band shrink-0">
+                <div className="reading-column py-6">
+                  <Alert variant="destructive">
+                    <p className="wrap-anywhere">Messages did not load. {active.loadError}</p>
+                    <Button
+                      variant="outline"
+                      className="mt-2 h-10 w-fit px-4 text-foreground"
+                      onClick={() => retryOpen(active.id)}
+                    >
+                      Retry
+                    </Button>
+                  </Alert>
+                </div>
+              </div>
             )}
             {active.error !== null && (
-              <Alert variant="destructive" className="mx-4 mb-4 w-auto">
-                <p className="max-h-32 overflow-y-auto whitespace-pre-wrap wrap-anywhere">{active.error}</p>
-              </Alert>
+              <div className="reading-band shrink-0">
+                <div className="reading-column pb-3">
+                  <Alert variant="destructive">
+                    <p className="font-semibold">Your last message got no reply.</p>
+                    <p className="max-h-32 overflow-y-auto whitespace-pre-wrap wrap-anywhere">{active.error}</p>
+                  </Alert>
+                </div>
+              </div>
             )}
             {active.messages !== null && (
               <ChatComposer
@@ -162,7 +194,9 @@ export function ChatWorkspace({ endpoint, savedChats = false }: ChatWorkspacePro
             )}
           </>
         ) : (
-          <p className="p-4 text-muted-foreground">{emptyText}</p>
+          <div className="reading-band">
+            <p className="reading-column py-6 text-muted-foreground md:py-8">{emptyText}</p>
+          </div>
         )}
       </section>
 

@@ -2,15 +2,40 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Light theme only: this stops the components' dark: styles following the OS setting. */
+/* The only theme is dark: <html> carries .dark, so the components' dark: styles always apply. */
 @custom-variant dark (&:is(.dark *));
+
+/* Windows tall enough to hold the whole app; shorter ones scroll the page instead. */
+@custom-variant fit {
+  @media (min-height: 44rem), (min-width: 48rem) and (min-height: 34rem) {
+    @slot;
+  }
+}
+
+/* Every band beside the transcript reserves its scrollbar space too, so the columns line up. */
+@utility reading-band {
+  overflow-y: auto;
+  @media (min-width: 48rem) {
+    scrollbar-gutter: stable both-edges;
+  }
+}
+
+@utility reading-column {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 35rem;
+  padding-inline: 0.75rem;
+  @media (min-width: 48rem) {
+    padding-inline: 1rem;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex-sans);
+  --font-sans: var(--font-hanken);
+  --font-serif: var(--font-literata);
   --font-mono: var(--font-plex-mono);
-  --font-heading: var(--font-plex-sans);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -36,36 +61,47 @@
   --radius-4xl: var(--radius);
 }
 
+/* Blackboard green, chalk white, and one yellow chalk for the main action, focus and current page. */
 :root {
-  --background: #f2f4f7;
-  --foreground: #17213a;
-  --card: #ffffff;
-  --card-foreground: #17213a;
-  --popover: #ffffff;
-  --popover-foreground: #17213a;
-  --primary: #1f5f4b;
-  --primary-foreground: #ffffff;
-  --secondary: #e6eaf0;
-  --secondary-foreground: #17213a;
-  --muted: #e6eaf0;
-  --muted-foreground: #4a5568;
-  --accent: #e6eaf0;
-  --accent-foreground: #17213a;
-  --destructive: #a8201a;
-  --border: #d5dbe4;
-  --input: #7d899e;
-  --ring: #1f5f4b;
-  --radius: 6px;
+  color-scheme: dark;
+  --background: #1c2422;
+  --foreground: #ebede6;
+  --card: #252e2b;
+  --card-foreground: #ebede6;
+  --popover: #252e2b;
+  --popover-foreground: #ebede6;
+  --primary: #e6d391;
+  --primary-foreground: #1c2422;
+  --secondary: #2f3a36;
+  --secondary-foreground: #ebede6;
+  --muted: #2f3a36;
+  --muted-foreground: #aab5ad;
+  --accent: #2f3a36;
+  --accent-foreground: #ebede6;
+  --destructive: #f2a493;
+  --border: #394641;
+  --input: #7f8d86;
+  --ring: #e6d391;
+  --radius: 4px;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
   }
 }
