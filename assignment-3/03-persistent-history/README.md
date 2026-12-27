@@ -88,7 +88,7 @@ A turn is written in two steps: the conversation is created or touched, then the
 | The message insert, later turn | Old messages only, but `updatedAt` has moved | 500 |
 | The insert stops between the two messages | The prompt without its reply. It is sent to the model as history on the next turn | 500 |
 
-In every case the reply is discarded and the model call is already paid for. Nothing reports success. Sending the prompt again is safe in the first three rows; in the last, the history then holds that prompt twice.
+In every case the reply is discarded and the model call is already paid for. Nothing reports success. Sending the prompt again is safe in the first three rows; in the last, the history then holds that prompt twice. If a first turn's message insert fails and you then send an edited prompt, the screen titles the chat with the edited prompt, while the database keeps the first one.
 
 ## Run it
 

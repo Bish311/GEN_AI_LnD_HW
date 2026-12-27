@@ -138,7 +138,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
                 {active.title}
               </h2>
               <p className="text-[0.8125rem] text-muted-foreground wrap-anywhere">
-                Conversation ID {active.id.slice(0, 8)}
+                Conversation ID {savedChats ? active.id : active.id.slice(0, 8)}
               </p>
               {savedChats && !active.saved && (
                 <p className="text-[0.8125rem] text-muted-foreground">

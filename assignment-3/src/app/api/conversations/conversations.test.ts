@@ -56,7 +56,7 @@ describe("GET /api/conversations", () => {
     expect(await (await list()).json()).toEqual([]);
   });
 
-  it("answers 500 when the database cannot connect", async () => {
+  it("answers 500 when MONGODB_URI is missing", async () => {
     vi.stubEnv("MONGODB_URI", "");
 
     expect((await list()).status).toBe(500);
@@ -90,7 +90,7 @@ describe("GET /api/conversations/:id/messages", () => {
     expect((await read(id)).status).toBe(400);
   });
 
-  it("answers 500 when the database cannot connect", async () => {
+  it("answers 500 when MONGODB_URI is missing", async () => {
     vi.stubEnv("MONGODB_URI", "");
 
     expect((await read("chat-a")).status).toBe(500);

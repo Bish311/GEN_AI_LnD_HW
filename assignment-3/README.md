@@ -14,7 +14,7 @@ A language model remembers nothing between calls. This app adds memory itself: i
 
 ## Setup
 
-You need Node.js 22.13 or later in the 22 line, or Node.js 24. Docker is needed only for assignment 03. Run these from `assignment-3/`:
+The dev tools ask for Node.js 22.18 or later in the 22 line, or Node.js 24. Docker is needed only for assignment 03. Run these from `assignment-3/`:
 
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and set `OPENROUTER_API_KEY`.

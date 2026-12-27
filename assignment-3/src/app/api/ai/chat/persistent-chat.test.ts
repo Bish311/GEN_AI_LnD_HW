@@ -111,7 +111,7 @@ describe("POST /api/ai/chat", () => {
     expect(await counts()).toEqual([0, 0]);
   });
 
-  it("answers 500 without calling the model when the database cannot connect", async () => {
+  it("answers 500 without calling the model when MONGODB_URI is missing", async () => {
     vi.stubEnv("MONGODB_URI", "");
 
     expect((await ask("chat-a", "hi")).status).toBe(500);
