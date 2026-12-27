@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* The only theme is dark: <html> carries .dark, so the components' dark: styles always apply. */
+/* The only theme is light: nothing sets .dark, so the components' dark: styles never apply. */
 @custom-variant dark (&:is(.dark *));
 
 /* Windows tall enough to hold the whole app; shorter ones scroll the page instead. */
@@ -30,19 +30,25 @@
 @utility reading-column {
   margin-inline: auto;
   width: 100%;
-  max-width: 35rem;
+  max-width: 44rem;
   padding-inline: 0.75rem;
   @media (min-width: 48rem) {
     padding-inline: 1rem;
   }
 }
 
+@utility panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-hanken);
-  --font-serif: var(--font-literata);
   --font-mono: var(--font-plex-mono);
+  --color-own-message: var(--own-message);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -68,28 +74,29 @@
   --radius-4xl: var(--radius);
 }
 
-/* Blackboard green, chalk white, and one yellow chalk for the main action, focus and current page. */
+/* Pale sage page, near-white panels, and brown for the main action, focus and current page. */
 :root {
-  color-scheme: dark;
-  --background: #1f2b27;
-  --foreground: #ebede6;
-  --card: #293733;
-  --card-foreground: #ebede6;
-  --popover: #293733;
-  --popover-foreground: #ebede6;
-  --primary: #e6d391;
-  --primary-foreground: #1f2b27;
-  --secondary: #33433e;
-  --secondary-foreground: #ebede6;
-  --muted: #33433e;
-  --muted-foreground: #aab5ad;
-  --accent: #33433e;
-  --accent-foreground: #ebede6;
-  --destructive: #f2a493;
-  --border: #3f4f49;
-  --input: #87968e;
-  --ring: #e6d391;
-  --radius: 4px;
+  color-scheme: light;
+  --background: #e3eadd;
+  --foreground: #2c3028;
+  --card: #fbfcf8;
+  --card-foreground: #2c3028;
+  --popover: #fbfcf8;
+  --popover-foreground: #2c3028;
+  --primary: #7b5534;
+  --primary-foreground: #fdfaf4;
+  --secondary: #e9efe4;
+  --secondary-foreground: #2c3028;
+  --muted: #e9efe4;
+  --muted-foreground: #5a6353;
+  --accent: #e9efe4;
+  --accent-foreground: #2c3028;
+  --destructive: #a1341f;
+  --border: #c9d4c2;
+  --input: #77846f;
+  --ring: #7b5534;
+  --own-message: #f3ece2;
+  --radius: 6px;
 }
 
 @layer base {

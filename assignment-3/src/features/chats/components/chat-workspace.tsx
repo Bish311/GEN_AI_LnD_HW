@@ -93,10 +93,10 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-      <div className="flex shrink-0 flex-col gap-2 border-b p-3 md:gap-3 md:p-4 md:min-h-0 md:w-64 md:overflow-y-auto md:border-r md:border-b-0">
+    <div className="mx-auto flex min-h-0 w-full max-w-[70rem] flex-1 flex-col gap-3 p-3 sm:px-4 md:flex-row md:gap-4 md:py-6">
+      <div className="panel flex shrink-0 flex-col gap-2 p-3 md:min-h-0 md:w-64 md:gap-3 md:self-start md:overflow-y-auto md:p-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 md:flex-col md:flex-nowrap md:items-stretch md:justify-start">
-          <h1 className="text-2xl font-medium md:text-[1.75rem] md:leading-tight">{title}</h1>
+          <h1 className="text-2xl font-semibold">{title}</h1>
           <p className="order-last w-full text-[0.8125rem] text-muted-foreground md:order-none md:text-sm">{note}</p>
           {/* Send is the main action once a chat is open, so only one button is filled. */}
           <Button
@@ -129,7 +129,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
         ref={currentChat}
         tabIndex={-1}
         aria-label="Current chat"
-        className="flex min-h-0 min-w-0 flex-1 flex-col focus-visible:-outline-offset-2 fit:overflow-y-auto"
+        className="panel flex min-h-0 min-w-0 flex-1 flex-col focus-visible:-outline-offset-2 fit:overflow-y-auto"
       >
         {active && (
           <header className="reading-band shrink-0 border-b">
@@ -173,7 +173,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
               </div>
             )}
             {active.messages !== null && (
-              <div className="bg-background pin:sticky pin:bottom-0">
+              <div className="rounded-b-[10px] bg-card pin:sticky pin:bottom-0">
                 {active.error !== null && (
                   <div className="reading-band">
                     <div className="reading-column py-3">

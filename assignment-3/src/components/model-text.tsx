@@ -48,20 +48,20 @@ const components: Components = {
       tabIndex={0}
       role="group"
       aria-label="Code"
-      className="overflow-x-auto bg-card p-3 leading-relaxed focus-visible:-outline-offset-2 [&_code]:bg-transparent [&_code]:p-0"
+      className="overflow-x-auto rounded-md bg-muted p-3 leading-relaxed focus-visible:-outline-offset-2 [&_code]:bg-transparent [&_code]:p-0"
     >
       {children}
     </pre>
   ),
   // Plex Mono is loaded in one weight, so bold around code must not fake another.
-  code: ({ children }) => <code className="bg-card px-1 font-mono text-[0.875rem] font-normal">{children}</code>,
+  code: ({ children }) => <code className="rounded-sm bg-muted px-1 font-mono text-[0.875rem] font-normal">{children}</code>,
 };
 
-// Text the model wrote: Markdown with raw HTML left off, in the face that marks it as the model's.
+// Text the model wrote: Markdown with raw HTML left off, shown as formatted text.
 // Memoized: typing a message must not parse every earlier reply again.
 export const ModelText = memo(function ModelText({ text }: { text: string }) {
   return (
-    <div className="space-y-4 font-serif text-[1.0625rem] leading-[1.65] wrap-anywhere">
+    <div className="space-y-4 leading-[1.65] wrap-anywhere">
       <Markdown components={components}>{text}</Markdown>
     </div>
   );

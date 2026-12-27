@@ -7,7 +7,7 @@ import { readingStart } from "../reading-start";
 function Message({ role, content }: StoredMessage) {
   if (role === "user") {
     return (
-      <li data-question className="w-fit max-w-[85%] rounded-[10px] bg-card px-4 py-2.5 leading-relaxed">
+      <li data-question className="w-fit max-w-[85%] rounded-[10px] bg-own-message px-4 py-2.5 leading-relaxed">
         <p className="sr-only">You</p>
         <p className="whitespace-pre-wrap wrap-anywhere">{content}</p>
       </li>
