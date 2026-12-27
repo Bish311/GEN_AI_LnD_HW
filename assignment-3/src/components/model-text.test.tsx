@@ -19,6 +19,10 @@ describe("ModelText", () => {
     expect(html).not.toContain("```");
   });
 
+  it("keeps single line breaks", () => {
+    expect(render("Day 1\nRead: 30 minutes")).toContain('<p class="whitespace-pre-line">Day 1\nRead: 30 minutes</p>');
+  });
+
   it("keeps reply headings below the page's own", () => {
     const html = render("# One\n\n## Two\n\n##### Five");
 

@@ -125,17 +125,17 @@ describe("chatReducer", () => {
     for (const action of actions) expect(chatReducer(state, action)).toBe(state);
   });
 
-  it("takes the title from the first prompt, cut to 40 characters", () => {
+  it("takes the title from the first prompt, cut to 100 characters", () => {
     const state = run([
       { type: "created", id: "a" },
-      { type: "drafted", id: "a", draft: "x".repeat(50) },
+      { type: "drafted", id: "a", draft: "x".repeat(150) },
       { type: "sent", id: "a" },
       { type: "answered", id: "a", response: "ok" },
       { type: "drafted", id: "a", draft: "Second question" },
       { type: "sent", id: "a" },
     ]);
 
-    expect(state.chats.a.title).toBe("x".repeat(40));
+    expect(state.chats.a.title).toBe("x".repeat(100));
   });
 
   it("does not mutate the previous state", () => {
@@ -150,11 +150,11 @@ describe("chatReducer", () => {
   it("cuts the title between characters, not inside an emoji", () => {
     const state = run([
       { type: "created", id: "a" },
-      { type: "drafted", id: "a", draft: `${"x".repeat(39)}😀😀` },
+      { type: "drafted", id: "a", draft: `${"x".repeat(99)}😀😀` },
       { type: "sent", id: "a" },
     ]);
 
-    expect(state.chats.a.title).toBe(`${"x".repeat(39)}😀`);
+    expect(state.chats.a.title).toBe(`${"x".repeat(99)}😀`);
   });
 
   const bothPending: ChatAction[] = [
@@ -262,16 +262,6 @@ describe("chatReducer with saved chats", () => {
     expect(state.order).toEqual([id, "s1", "s2"]);
     expect(Object.hasOwn(state.chats, id)).toBe(true);
     expect(state.chats[id]).toMatchObject({ id, title: "Saved", messages: null });
-  });
-
-  it("cuts a new title to the length the send asks for", () => {
-    const state = run([
-      { type: "created", id: "a" },
-      { type: "drafted", id: "a", draft: "x".repeat(150) },
-      { type: "sent", id: "a", titleLength: 100 },
-    ]);
-
-    expect(state.chats.a.title).toBe("x".repeat(100));
   });
 
   it("cannot send in a saved chat before it is opened", () => {

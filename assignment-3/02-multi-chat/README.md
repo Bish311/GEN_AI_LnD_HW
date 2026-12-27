@@ -5,7 +5,7 @@ A page at `/chats` that keeps several tutor conversations apart. It uses the Map
 ## Behaviour
 
 - **New chat** creates an ID with `crypto.randomUUID()` and an empty transcript. Every message from that chat carries the same ID. The header shows its first eight characters.
-- The chat's title is its first prompt, cut to 40 characters. No model call makes titles.
+- The chat's title is its first prompt, cut to 100 characters. No model call makes titles.
 - Enter sends and Shift+Enter adds a line. Enter pressed to finish an IME composition does not send. A message holds at most 4,000 characters.
 - While a chat waits for a reply, only that chat cannot send. You can switch chats or start a new one.
 - A reply goes to the chat that asked for it, using the ID captured at send time, even if another chat is on screen.

@@ -1,5 +1,5 @@
 import type { StoredMessage } from "@/features/tutor/turn";
-import { cutText } from "@/lib/cut-text";
+import { cutText, savedTitleLength } from "@/lib/cut-text";
 
 export type Chat = {
   id: string;
@@ -24,7 +24,7 @@ export type ChatState = {
 export type ChatAction =
   | { type: "created"; id: string }
   | { type: "selected"; id: string }
-  | { type: "sent"; id: string; titleLength?: number }
+  | { type: "sent"; id: string }
   | { type: "drafted"; id: string; draft: string }
   | { type: "answered"; id: string; response: string }
   | { type: "failed"; id: string; error: string }
@@ -60,7 +60,7 @@ function updateChat(chat: Chat, action: Exclude<ChatAction, { type: "created" | 
   if (action.type === "sent") {
     const prompt = chat.draft.trim();
     if (!prompt || chat.pendingPrompt !== null || chat.messages === null) return chat;
-    const title = !chat.saved && chat.messages.length === 0 ? cutText(prompt, action.titleLength ?? 40) : chat.title;
+    const title = !chat.saved && chat.messages.length === 0 ? cutText(prompt, savedTitleLength) : chat.title;
     return { ...chat, title, draft: "", pendingPrompt: prompt, error: null };
   }
   const prompt = chat.pendingPrompt;

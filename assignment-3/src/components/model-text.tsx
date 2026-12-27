@@ -21,6 +21,8 @@ const components: Components = {
   h4: Subheading,
   h5: Subheading,
   h6: Subheading,
+  // Plans put each task on its own line with a single line break.
+  p: ({ children }) => <p className="whitespace-pre-line">{children}</p>,
   ul: ({ children }) => <ul className={`list-disc ${listClass}`}>{children}</ul>,
   ol: ({ children, start }) => (
     <ol start={start} className={`list-decimal ${listClass}`}>

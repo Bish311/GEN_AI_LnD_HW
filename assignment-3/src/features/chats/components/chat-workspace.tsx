@@ -3,7 +3,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { savedTitleLength } from "@/lib/cut-text";
 import { withoutMarkdown } from "@/lib/without-markdown";
 import { fetchConversations, fetchMessages, sendPrompt } from "../chat-api";
 import { chatReducer, emptyChatState } from "../chat-state";
@@ -72,7 +71,7 @@ export function ChatWorkspace({ title, note, endpoint, savedChats = false }: Cha
     const prompt = active.draft.trim();
     if (!prompt) return;
     const { id } = active;
-    dispatch({ type: "sent", id, titleLength: savedChats ? savedTitleLength : undefined });
+    dispatch({ type: "sent", id });
     try {
       const response = await sendPrompt(endpoint, id, prompt);
       dispatch({ type: "answered", id, response });
