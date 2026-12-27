@@ -11,7 +11,8 @@ import { ChatTranscript } from "./chat-transcript";
 
 export function ChatWorkspace({ endpoint }: { endpoint: string }) {
   const [state, dispatch] = useReducer(chatReducer, emptyChatState);
-  const [replied, setReplied] = useState<{ id: string; response: string } | null>(null);
+  // The message box takes focus for a new chat only, so choosing from the list keeps the place there.
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const active = state.activeId === null ? null : state.chats[state.activeId];
 
   async function send() {
@@ -20,25 +21,33 @@ export function ChatWorkspace({ endpoint }: { endpoint: string }) {
     if (!prompt) return;
     const { id } = active;
     dispatch({ type: "sent", id });
-    // Emptied so that an identical next reply is still announced.
-    setReplied(null);
     try {
       const response = await sendPrompt(endpoint, id, prompt);
       dispatch({ type: "answered", id, response });
-      setReplied({ id, response });
     } catch (error) {
       const message = error instanceof Error ? error.message : "The message was not sent. Try again.";
       dispatch({ type: "failed", id, error: message });
     }
   }
 
+  function createChat() {
+    const id = crypto.randomUUID();
+    dispatch({ type: "created", id });
+    setCreatedId(id);
+  }
+
+  function selectChat(id: string) {
+    setCreatedId(null);
+    dispatch({ type: "selected", id });
+  }
+
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
       <div className="flex flex-col gap-2 rounded-md border bg-card p-2">
-        <Button className="h-10" onClick={() => dispatch({ type: "created", id: crypto.randomUUID() })}>
+        <Button className="h-10" onClick={createChat}>
           New chat
         </Button>
-        {active && <ChatList state={state} onSelect={(id) => dispatch({ type: "selected", id })} />}
+        {active && <ChatList state={state} onSelect={selectChat} />}
       </div>
 
       <section aria-label="Current chat" className="rounded-md border bg-card">
@@ -60,6 +69,7 @@ export function ChatWorkspace({ endpoint }: { endpoint: string }) {
               key={active.id}
               draft={active.draft}
               pending={active.pendingPrompt !== null}
+              focusOnMount={active.id === createdId}
               onDraft={(draft) => dispatch({ type: "drafted", id: active.id, draft })}
               onSend={send}
             />
@@ -69,9 +79,11 @@ export function ChatWorkspace({ endpoint }: { endpoint: string }) {
         )}
       </section>
 
-      <p aria-live="polite" className="sr-only">
-        {replied && `Reply in ${state.chats[replied.id].title}: ${replied.response}`}
-      </p>
+      <ul aria-live="polite" className="sr-only">
+        {state.notices.map((notice, index) => (
+          <li key={index}>{notice}</li>
+        ))}
+      </ul>
     </div>
   );
 }

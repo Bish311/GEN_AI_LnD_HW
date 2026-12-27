@@ -5,11 +5,12 @@ import { Textarea } from "@/components/ui/textarea";
 type ChatComposerProps = {
   draft: string;
   pending: boolean;
+  focusOnMount: boolean;
   onDraft: (draft: string) => void;
   onSend: () => void;
 };
 
-export function ChatComposer({ draft, pending, onDraft, onSend }: ChatComposerProps) {
+export function ChatComposer({ draft, pending, focusOnMount, onDraft, onSend }: ChatComposerProps) {
   const box = useRef<HTMLTextAreaElement>(null);
 
   function submit(event: FormEvent) {
@@ -35,7 +36,7 @@ export function ChatComposer({ draft, pending, onDraft, onSend }: ChatComposerPr
         ref={box}
         id="prompt"
         aria-describedby="prompt-hint"
-        autoFocus
+        autoFocus={focusOnMount}
         maxLength={4000}
         value={draft}
         onChange={(event) => onDraft(event.target.value)}

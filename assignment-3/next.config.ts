@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   // Bundling it fails on `ws`, an optional peer that is not installed.
   serverExternalPackages: ["langsmith"],
   turbopack: {

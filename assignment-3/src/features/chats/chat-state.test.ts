@@ -141,4 +141,77 @@ describe("chatReducer", () => {
 
     expect(before).toEqual(copy);
   });
+
+  it("cuts the title between characters, not inside an emoji", () => {
+    const state = run([
+      { type: "created", id: "a" },
+      { type: "drafted", id: "a", draft: `${"x".repeat(39)}😀😀` },
+      { type: "sent", id: "a" },
+    ]);
+
+    expect(state.chats.a.title).toBe(`${"x".repeat(39)}😀`);
+  });
+
+  const bothPending: ChatAction[] = [
+    ...sendInA,
+    { type: "created", id: "b" },
+    { type: "drafted", id: "b", draft: "Explain promises" },
+    { type: "sent", id: "b" },
+  ];
+
+  it("keeps two pending chats apart when replies arrive in reverse order", () => {
+    const state = run([
+      ...bothPending,
+      { type: "answered", id: "b", response: "Reply for B" },
+      { type: "answered", id: "a", response: "Reply for A" },
+    ]);
+
+    expect(state.chats.a.messages).toEqual([
+      { role: "user", content: "Explain closures" },
+      { role: "assistant", content: "Reply for A" },
+    ]);
+    expect(state.chats.b.messages).toEqual([
+      { role: "user", content: "Explain promises" },
+      { role: "assistant", content: "Reply for B" },
+    ]);
+  });
+
+  it("ignores a second reply when nothing is pending", () => {
+    const answered = run([...sendInA, { type: "answered", id: "a", response: "once" }]);
+
+    expect(chatReducer(answered, { type: "answered", id: "a", response: "twice" })).toBe(answered);
+  });
+
+  it("announces the reply on screen in full, and only names a chat that is not on screen", () => {
+    const state = run([
+      ...bothPending,
+      { type: "answered", id: "a", response: "Reply for A" },
+      { type: "answered", id: "b", response: "Reply for B" },
+    ]);
+
+    expect(state.notices).toEqual(["New reply in Explain closures", "Reply in Explain promises: Reply for B"]);
+  });
+
+  it("announces a failure only for a chat that is not on screen", () => {
+    const state = run([
+      ...bothPending,
+      { type: "failed", id: "a", error: "No reply." },
+      { type: "failed", id: "b", error: "No reply." },
+    ]);
+
+    expect(state.notices).toEqual(["Message failed in Explain closures"]);
+  });
+
+  it("drops old announcements on the next send, so a repeated one is new", () => {
+    const state = run([...sendInA, { type: "answered", id: "a", response: "ok" }]);
+    const next = run(
+      [
+        { type: "drafted", id: "a", draft: "again" },
+        { type: "sent", id: "a" },
+      ],
+      state,
+    );
+
+    expect(next.notices).toEqual([]);
+  });
 });
