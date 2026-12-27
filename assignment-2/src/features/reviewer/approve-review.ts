@@ -6,12 +6,23 @@ import { Submission } from "./submission";
 
 const duplicateKey = 11000;
 
-function markReviewed(submissionId: unknown) {
+function markReviewed(submissionId: mongoose.Types.ObjectId) {
   return Submission.updateOne({ _id: submissionId }, { status: "reviewed" });
+}
+
+export async function requireOpenSubmission(submissionId: mongoose.Types.ObjectId) {
+  const approved = await Review.exists({ submissionId, status: "approved" });
+  // Finishes an approval that stopped before the submission was updated.
+  if (approved) await markReviewed(submissionId);
+  if (approved || (await Submission.exists({ _id: submissionId, status: "reviewed" }))) {
+    throw new HttpError(409, "This submission is already reviewed");
+  }
 }
 
 export async function approveReview(id: string, finalFeedback: string) {
   await connectDb();
+  // Without this a failed index build is silent and a second draft could be approved.
+  await Review.init();
   const review = await Review.findById(id);
   if (!review) throw new HttpError(404, "Review not found");
   if (review.status === "approved") {

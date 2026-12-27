@@ -1,3 +1,4 @@
+import { requireOpenSubmission } from "@/features/reviewer/approve-review";
 import { Review } from "@/features/reviewer/review";
 import { buildReviewerMessages } from "@/features/reviewer/reviewer-prompt";
 import { Rubric } from "@/features/reviewer/rubric";
@@ -28,13 +29,13 @@ export async function GET(_request: Request, context: Context) {
 export async function POST(_request: Request, context: Context) {
   return handleRoute(async () => {
     const submission = await findSubmission(context);
-    if (submission.status === "reviewed") {
-      throw new HttpError(409, "This submission is already reviewed");
-    }
+    await requireOpenSubmission(submission._id);
     const rubric = await Rubric.findById(submission.rubricId);
     if (!rubric) throw new HttpError(404, "Rubric not found");
     const draftFeedback = await generateText(buildReviewerMessages(rubric, submission));
     if (draftFeedback.length > 20_000) throw new UpstreamError("Model reply is too long");
+    // shortcut: an approval between this check and the write leaves a draft nobody can approve.
+    await requireOpenSubmission(submission._id);
     const review = await Review.create({ submissionId: submission._id, draftFeedback });
     return Response.json(review, { status: 201 });
   });

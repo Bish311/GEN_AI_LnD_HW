@@ -145,6 +145,16 @@ describe("submissions", () => {
     expect(await Submission.countDocuments()).toBe(0);
   });
 
+  it("ignores a status and an ID sent with a new submission", async () => {
+    const body = await input({ status: "reviewed", _id: unknownId });
+
+    const { status, body: saved } = await send(createSubmission, body);
+
+    expect(status).toBe(201);
+    expect(saved.status).toBe("pending");
+    expect(saved._id).not.toBe(unknownId);
+  });
+
   it("answers an unknown rubric with 404", async () => {
     const body = await input({ rubricId: unknownId });
 
@@ -183,6 +193,41 @@ describe("POST /api/submissions/:id/reviews", () => {
 
     expect((await onSubmission(generate, submission.id)).status).toBe(409);
     expect(model).not.toHaveBeenCalled();
+  });
+
+  it("repairs a submission with an approved review instead of calling the model", async () => {
+    const { submission } = await createPair();
+    await Review.create({
+      submissionId: submission._id,
+      draftFeedback: "Draft",
+      status: "approved",
+    });
+
+    expect((await onSubmission(generate, submission.id)).status).toBe(409);
+    expect(model).not.toHaveBeenCalled();
+    expect((await Submission.findById(submission.id))?.status).toBe("reviewed");
+  });
+
+  it.each([
+    ["the submission is marked reviewed", "draft"],
+    ["a review is approved", "approved"],
+  ])("saves no draft when, during the model call, %s", async (_case, change) => {
+    const { submission } = await createPair();
+    model.mockImplementation(async () => {
+      if (change === "approved") {
+        await Review.create({
+          submissionId: submission._id,
+          draftFeedback: "Other",
+          status: "approved",
+        });
+      } else {
+        await submission.updateOne({ status: "reviewed" });
+      }
+      return "Late draft";
+    });
+
+    expect((await onSubmission(generate, submission.id)).status).toBe(409);
+    expect(await Review.countDocuments({ draftFeedback: "Late draft" })).toBe(0);
   });
 
   it("answers a deleted rubric with 404 without calling the model", async () => {

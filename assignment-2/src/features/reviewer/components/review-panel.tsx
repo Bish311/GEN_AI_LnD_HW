@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ApiError, requestJson } from "@/lib/api-client";
 import { formatSavedDate } from "@/lib/format";
 import type { Review, Submission } from "../types";
+import { unsentEdits } from "../unsent-edits";
 
 type ReviewPanelProps = {
   submission: Submission;
@@ -30,6 +31,9 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
   const [attempt, setAttempt] = useState(0);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [chosenId, setChosenId] = useState("");
+  // Also read when a draft arrives, after the render that started the request.
+  const pinned = useRef("");
+  const [arrival, setArrival] = useState("");
   const generation = useRequest(onState);
   const approval = useRequest(onState);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -41,9 +45,18 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
     ? undefined
     : (reviews?.find((review) => review._id === chosenId) ?? reviews?.[0]);
   const busy = generation.busy || approval.busy;
-  // Approval elsewhere removes the editor, so typed text that was not saved is shown instead.
-  const typed = edits[chosenId];
-  const unsent = reviewed && typed?.trim() !== approved?.finalFeedback ? typed : undefined;
+  // Approval removes the editor, so typed text that was not saved is listed instead.
+  const unsent = reviewed ? unsentEdits(reviews ?? [], edits) : [];
+  const generated = !generation.busy && generation.message ? arrival : generation.message;
+
+  function draftNumber(review: Review): number {
+    return (reviews?.length ?? 0) - (reviews?.indexOf(review) ?? 0);
+  }
+
+  function choose(draftId: string) {
+    pinned.current = draftId;
+    setChosenId(draftId);
+  }
 
   useEffect(() => {
     requestJson<Review[]>(url)
@@ -83,15 +96,17 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
   }
 
   function generate() {
-    const done = editing
-      ? "New draft saved. Text you have edited stays open."
-      : "Draft ready. It is not approved.";
+    const hadDraft = editing !== undefined;
     // Reset first: both report into one slot, and the last report must be the running one.
     approval.reset();
-    generation.run("Writing a draft. This can take a minute.", done, async () => {
+    const progress = "Writing a draft. This can take a minute.";
+    generation.run(progress, "Draft ready. It is not approved.", async () => {
       try {
         const draft = await requestJson<Review>(url, "POST");
         setReviews((current = []) => [draft, ...current]);
+        if (!hadDraft) setArrival("Draft ready. It is not approved.");
+        else if (pinned.current) setArrival("New draft saved. The one you chose stays open.");
+        else setArrival("New draft saved. It replaced the unedited draft in the editor.");
       } catch (caught) {
         await explainConflict(caught);
       }
@@ -121,7 +136,7 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
   }
 
   function editDraft(draftId: string) {
-    setChosenId(draftId);
+    choose(draftId);
     editor.current?.focus();
   }
 
@@ -174,12 +189,12 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
             <p className={textStyle}>{approved.finalFeedback}</p>
           </div>
         )}
-        {unsent && (
-          <div>
-            <h3 className="font-medium">Your text that was not saved</h3>
-            <p className={textStyle}>{unsent}</p>
+        {unsent.map((edit) => (
+          <div key={edit.number}>
+            <h3 className="font-medium">Your unsaved text from draft {edit.number}</h3>
+            <p className={textStyle}>{edit.text}</p>
           </div>
-        )}
+        ))}
 
         {!reviewed && (
           <Button
@@ -192,11 +207,11 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
             {editing ? "Generate another draft" : "Generate draft"}
           </Button>
         )}
-        <RequestStatus message={generation.message} error={generation.error} />
+        <RequestStatus message={generated} error={generation.error} />
 
         {editing && (
           <form onSubmit={(event) => approve(event, editing)} className="flex flex-col gap-2">
-            <h3 className="font-medium">AI draft, not approved</h3>
+            <h3 className="font-medium">AI draft {draftNumber(editing)}, not approved</h3>
             <p className="text-sm text-muted-foreground">
               Written {formatSavedDate(editing.createdAt)}. Edit the text before approving. The AI
               draft is kept unchanged.
@@ -209,7 +224,7 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
               value={edits[editing._id] ?? editing.draftFeedback}
               onChange={(event) => {
                 setEdits({ ...edits, [editing._id]: event.target.value });
-                setChosenId(editing._id);
+                choose(editing._id);
               }}
               maxLength={20_000}
               className="max-h-[32rem] min-h-48 leading-7"
@@ -231,8 +246,9 @@ export function ReviewPanel({ submission, rubricTitle, onReviewed, onState }: Re
             review !== editing && (
               <details key={review._id} className="rounded-md border p-3">
                 <summary className="cursor-pointer rounded-md text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
-                  {review === approved ? "AI draft behind the approved feedback" : "AI draft, not approved"}
-                  , written {formatSavedDate(review.createdAt)}
+                  AI draft {draftNumber(review)},{" "}
+                  {review === approved ? "behind the approved feedback" : "not approved"}, written{" "}
+                  {formatSavedDate(review.createdAt)}
                 </summary>
                 <p className={textStyle}>{review.draftFeedback}</p>
                 {!reviewed && (

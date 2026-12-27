@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Review } from "@/features/reviewer/review";
 import { Submission } from "@/features/reviewer/submission";
 import { generateText } from "@/lib/llm";
@@ -9,11 +9,6 @@ import { PATCH as approve } from "./[id]/approve/route";
 vi.mock("@/lib/llm", () => ({ generateText: vi.fn() }));
 
 useTestDatabase();
-
-// The one-approval-per-submission index must exist before two approvals race.
-beforeAll(async () => {
-  await Review.init();
-});
 
 const unknownId = "507f1f77bcf86cd799439011";
 
@@ -73,18 +68,18 @@ describe("PATCH /api/reviews/:id/approve", () => {
   it("lets exactly one of two approvals at once through", async () => {
     const { review } = await createDraft();
 
-    const results = await Promise.all([send(review.id), send(review.id)]);
+    const [first, second] = await Promise.all([send(review.id), send(review.id)]);
 
-    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+    expect([first.status, second.status]).toEqual(expect.arrayContaining([200, 409]));
   });
 
   it("approves only one of two drafts approved at once", async () => {
     const { submission, review } = await createDraft();
     const other = await Review.create({ submissionId: submission._id, draftFeedback: "Other" });
 
-    const results = await Promise.all([send(review.id), send(other.id)]);
+    const [first, second] = await Promise.all([send(review.id), send(other.id)]);
 
-    expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+    expect([first.status, second.status]).toEqual(expect.arrayContaining([200, 409]));
     expect(await Review.countDocuments({ status: "approved" })).toBe(1);
   });
 
@@ -95,6 +90,34 @@ describe("PATCH /api/reviews/:id/approve", () => {
     expect((await send(review.id)).status).toBe(409);
     expect(await statusOf(submission.id)).toBe("reviewed");
     expect((await Review.findById(review.id))?.finalFeedback).toBe("Earlier text");
+  });
+
+  it("repairs the submission when another draft is the approved one", async () => {
+    const { submission, review } = await createDraft();
+    const other = await Review.create({ submissionId: submission._id, draftFeedback: "Other" });
+    await review.updateOne({ status: "approved", finalFeedback: "Earlier text" });
+
+    expect((await send(other.id)).status).toBe(409);
+    expect(await statusOf(submission.id)).toBe("reviewed");
+    expect((await Review.findById(other.id))?.status).toBe("draft");
+  });
+
+  it("ignores every body field except the final text", async () => {
+    const { submission, review } = await createDraft();
+    const body = {
+      finalFeedback: "Instructor text",
+      status: "draft",
+      draftFeedback: "Replaced",
+      submissionId: unknownId,
+      _id: unknownId,
+    };
+
+    expect((await send(review.id, body)).status).toBe(200);
+    expect((await Review.findById(review.id))?.toObject()).toMatchObject({
+      status: "approved",
+      draftFeedback: "Model draft",
+      submissionId: submission._id,
+    });
   });
 
   it("refuses another draft of a reviewed submission, and a new draft", async () => {
