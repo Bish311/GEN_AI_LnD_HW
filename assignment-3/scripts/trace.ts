@@ -20,26 +20,26 @@ function fakeModel(messages: Messages): string {
   return `(fake reply to "${messages.at(-1)?.content}")`;
 }
 
-function send(stage: Stage, id: string, prompt: string): Messages {
-  const messages = buildTurn(stage.history(id), prompt);
-  stage.save(id, prompt, fakeModel(messages));
-  return messages;
-}
-
 function print(title: string, messages: Messages): void {
   process.stdout.write(`\n${title}\nMessage count: ${messages.length}\n`);
   for (const { role, content } of messages) process.stdout.write(`  ${role.padEnd(9)} ${content}\n`);
 }
 
+function send(title: string, stage: Stage, id: string, prompt: string): void {
+  const messages = buildTurn(stage.history(id), prompt);
+  print(title, messages);
+  stage.save(id, prompt, fakeModel(messages));
+}
+
 const statement = "My preferred language is JavaScript.";
 const question = "Which language do I prefer?";
 
-send(stateless, "chat-a", statement);
-print("Stateless: chat-a, turn two", send(stateless, "chat-a", question));
+send("Stateless: chat-a, turn one", stateless, "chat-a", statement);
+send("Stateless: chat-a, turn two", stateless, "chat-a", question);
 
-send(sharedArray, "chat-a", statement);
-print("Shared array: turn two comes from chat-b, after chat-a", send(sharedArray, "chat-b", question));
+send("Shared array: chat-a, turn one", sharedArray, "chat-a", statement);
+send("Shared array: turn two comes from chat-b, after chat-a", sharedArray, "chat-b", question);
 
-send(map, "chat-a", statement);
-send(map, "chat-b", "My preferred language is Python.");
-print("Map: chat-a, turn two, after chat-b has also spoken", send(map, "chat-a", question));
+send("Map: chat-a, turn one", map, "chat-a", statement);
+send("Map: chat-b, turn one", map, "chat-b", "My preferred language is Python.");
+send("Map: chat-a, turn two, after chat-b has also spoken", map, "chat-a", question);

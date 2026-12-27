@@ -73,10 +73,20 @@ Automated tests cover these code results, except the restart, which follows from
 `npm run trace` runs the real message builder and memory modules with a fake model, and prints what the model would receive.
 
 ```
+Stateless: chat-a, turn one
+Message count: 2
+  system    You are a patient coding tutor. Use the conversation history when it is there. When something is not in the history, say so instead of guessing.
+  user      My preferred language is JavaScript.
+
 Stateless: chat-a, turn two
 Message count: 2
   system    You are a patient coding tutor. Use the conversation history when it is there. When something is not in the history, say so instead of guessing.
   user      Which language do I prefer?
+
+Shared array: chat-a, turn one
+Message count: 2
+  system    You are a patient coding tutor. Use the conversation history when it is there. When something is not in the history, say so instead of guessing.
+  user      My preferred language is JavaScript.
 
 Shared array: turn two comes from chat-b, after chat-a
 Message count: 4
@@ -84,6 +94,16 @@ Message count: 4
   user      My preferred language is JavaScript.
   assistant (fake reply to "My preferred language is JavaScript.")
   user      Which language do I prefer?
+
+Map: chat-a, turn one
+Message count: 2
+  system    You are a patient coding tutor. Use the conversation history when it is there. When something is not in the history, say so instead of guessing.
+  user      My preferred language is JavaScript.
+
+Map: chat-b, turn one
+Message count: 2
+  system    You are a patient coding tutor. Use the conversation history when it is there. When something is not in the history, say so instead of guessing.
+  user      My preferred language is Python.
 
 Map: chat-a, turn two, after chat-b has also spoken
 Message count: 4
